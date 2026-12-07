@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The site's policy, plus frame-src so page tests can load each tool in an iframe -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; worker-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'self'">
+<title>Running tests…</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+<script src="../assets/js/theme.js"></script>
+<script type="module" src="run.js"></script>
+</head>
+<body>
+<main class="layout">
+<div>
+<h1>Private Toolbox tests</h1>
+<pre id="results" class="out">Running…</pre>
+<div id="frames"></div>
+</div>
+</main>
+</body>
+</html>

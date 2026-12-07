@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; worker-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>JSON Formatter & Converter · Private Toolbox</title>
+<meta name="description" content="Format, validate and minify JSON, and convert between JSON and YAML, privately in your browser.">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script src="../../assets/js/theme.js"></script>
+<script src="../../assets/vendor/js-yaml.min.js"></script>
+<script type="module" src="../../assets/js/shell.js"></script>
+<script type="module" src="../../assets/js/tools/json.js"></script>
+</head>
+<body data-root="../../" data-tool="json">
+<div id="site-header"></div>
+<div class="layout">
+<main id="main">
+  <h1>JSON Formatter & Converter</h1>
+  <p class="lede">Format, validate and minify JSON, or convert between JSON and YAML. Your data never leaves this page.</p>
+  <noscript><p>This tool needs JavaScript, which runs only on your device.</p></noscript>
+
+  <div class="panel">
+    <div class="row">
+      <button type="button" class="primary" id="format">Format</button>
+      <button type="button" id="minify">Minify</button>
+      <button type="button" id="to-yaml">JSON → YAML</button>
+      <button type="button" id="to-json">YAML → JSON</button>
+      <label class="hint" for="indent">Indent</label>
+      <select id="indent" aria-label="Indent">
+        <option value="2">2 spaces</option><option value="4">4 spaces</option><option value="tab">Tab</option>
+      </select>
+      <label class="hint"><input type="checkbox" id="sort"> Sort keys</label>
+    </div>
+    <p class="status" id="status" role="status"></p>
+    <div class="grid-2">
+      <div class="field">
+        <label for="input">Input</label>
+        <textarea id="input" spellcheck="false" placeholder='{"paste": "your JSON or YAML here"}'></textarea>
+      </div>
+      <div class="field">
+        <label for="output">Output <span id="output-actions"></span></label>
+        <textarea id="output" spellcheck="false" readonly></textarea>
+      </div>
+    </div>
+  </div>
+</main>
+<aside class="rail" id="rail" aria-label="About this tool"></aside>
+</div>
+<aside class="slot-banner" id="slot-banner" aria-label="Support"></aside>
+<div id="site-footer"></div>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; worker-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>SLO & Error Budget Calculator · Private Toolbox</title>
+<meta name="description" content="Turn an availability target (99.9%, 99.99%) into allowed downtime, and track how much error budget is left.">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script src="../../assets/js/theme.js"></script>
+<script type="module" src="../../assets/js/shell.js"></script>
+<script type="module" src="../../assets/js/tools/slo.js"></script>
+</head>
+<body data-root="../../" data-tool="slo">
+<div id="site-header"></div>
+<div class="layout">
+<main id="main">
+  <h1>SLO & Error Budget Calculator</h1>
+  <p class="lede">See how much downtime an availability target allows, and how much of the error budget an incident has used.</p>
+  <noscript><p>This tool needs JavaScript, which runs only on your device.</p></noscript>
+
+  <div class="panel">
+    <div class="field">
+      <label for="target">Availability target (%)</label>
+      <input type="text" id="target" class="big" value="99.9" inputmode="decimal" autocomplete="off">
+    </div>
+    <div class="row" id="chips" aria-label="Common targets"></div>
+    <p class="status" id="status" role="status"></p>
+    <div class="table-wrap" id="downtime"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Error budget</h2>
+    <div class="grid-2">
+      <div class="field">
+        <label for="window">SLO window</label>
+        <select id="window">
+          <option value="7">7 days</option><option value="28">28 days</option>
+          <option value="30" selected>30 days</option><option value="90">90 days</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="used">Downtime so far <small>e.g. 25m, 1h 30m, 90s</small></label>
+        <input type="text" id="used" value="15m" autocomplete="off">
+      </div>
+    </div>
+    <p class="status" id="budget-status" role="status"></p>
+    <div id="budget"></div>
+  </div>
+</main>
+<aside class="rail" id="rail" aria-label="About this tool"></aside>
+</div>
+<aside class="slot-banner" id="slot-banner" aria-label="Support"></aside>
+<div id="site-footer"></div>
+</body>
+</html>

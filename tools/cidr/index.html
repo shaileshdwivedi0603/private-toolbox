@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; worker-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>CIDR / Subnet Calculator · Private Toolbox</title>
+<meta name="description" content="IPv4 subnet calculator: network, broadcast, mask, wildcard and host range for any CIDR block.">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script src="../../assets/js/theme.js"></script>
+<script type="module" src="../../assets/js/shell.js"></script>
+<script type="module" src="../../assets/js/tools/cidr.js"></script>
+</head>
+<body data-root="../../" data-tool="cidr">
+<div id="site-header"></div>
+<div class="layout">
+<main id="main">
+  <h1>CIDR / Subnet Calculator</h1>
+  <p class="lede">Enter an IPv4 block such as <code>10.0.0.0/16</code>, or an address and mask such as <code>192.168.1.10 255.255.255.0</code>.</p>
+  <noscript><p>This tool needs JavaScript, which runs only on your device.</p></noscript>
+
+  <div class="panel">
+    <div class="field">
+      <label for="input">CIDR block</label>
+      <input type="text" id="input" class="big" value="10.0.0.0/24" spellcheck="false" autocomplete="off">
+    </div>
+    <p class="status" id="status" role="status"></p>
+    <div id="result"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Is an address in this block?</h2>
+    <div class="row">
+      <input type="text" id="check-ip" placeholder="10.0.0.42" aria-label="IP address to check" spellcheck="false">
+    </div>
+    <p class="status" id="check-status" role="status"></p>
+  </div>
+</main>
+<aside class="rail" id="rail" aria-label="About this tool"></aside>
+</div>
+<aside class="slot-banner" id="slot-banner" aria-label="Support"></aside>
+<div id="site-footer"></div>
+</body>
+</html>

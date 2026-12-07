@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; worker-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Image Compressor & Converter · Private Toolbox</title>
+<meta name="description" content="Resize, compress and convert images to JPEG, PNG or WebP without uploading them.">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script src="../../assets/js/theme.js"></script>
+<script type="module" src="../../assets/js/shell.js"></script>
+<script type="module" src="../../assets/js/tools/image.js"></script>
+</head>
+<body data-root="../../" data-tool="image">
+<div id="site-header"></div>
+<div class="layout">
+<main id="main">
+  <h1>Image Compressor & Converter</h1>
+  <p class="lede">Make images smaller, resize them, or change their format. Your photos are processed in this tab and never uploaded.</p>
+  <noscript><p>This tool needs JavaScript, which runs only on your device.</p></noscript>
+
+  <div class="panel">
+    <div class="dropzone" id="drop" tabindex="0" role="button">Drop an image here, or click to choose (JPEG, PNG, WebP, GIF, BMP)</div>
+    <input type="file" id="file" accept="image/*" hidden>
+    <div class="row">
+      <div class="field">
+        <label for="format">Format</label>
+        <select id="format">
+          <option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option><option value="image/png">PNG (lossless)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="quality">Quality <span id="quality-value">80</span>%</label>
+        <input type="range" id="quality" min="10" max="100" value="80">
+      </div>
+      <div class="field">
+        <label for="max">Max width/height (px) <small>blank = keep size</small></label>
+        <input type="number" id="max" min="16" max="16000" placeholder="e.g. 1600">
+      </div>
+    </div>
+    <p class="status" id="status" role="status"></p>
+    <div class="row"><button type="button" class="primary" id="save" disabled>Download</button></div>
+  </div>
+  <div class="panel preview" id="preview" hidden>
+    <img id="result-img" alt="Preview of the converted image">
+  </div>
+</main>
+<aside class="rail" id="rail" aria-label="About this tool"></aside>
+</div>
+<aside class="slot-banner" id="slot-banner" aria-label="Support"></aside>
+<div id="site-footer"></div>
+</body>
+</html>

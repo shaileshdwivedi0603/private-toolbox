@@ -1,0 +1,2 @@
+# Third-party files must stay byte-identical to the verified downloads
+assets/vendor/** -text

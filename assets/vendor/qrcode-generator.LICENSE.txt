@@ -1,0 +1,2 @@
+qrcode-generator 1.4.4 is licensed under the MIT license.
+The license notice is in the header of qrcode.js.

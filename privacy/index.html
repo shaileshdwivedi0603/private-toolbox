@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; worker-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Privacy · Private Toolbox</title>
+<meta name="description" content="How Private Toolbox keeps your data on your device, and how you can check it yourself.">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script src="../assets/js/theme.js"></script>
+<script type="module" src="../assets/js/shell.js"></script>
+</head>
+<body data-root="../">
+<div id="site-header"></div>
+<div class="layout">
+<main id="main">
+  <h1>Privacy</h1>
+  <p class="lede">Short version: everything happens in your browser. Nothing you type, paste or open is sent to a server, stored, or tracked.</p>
+
+  <div class="panel">
+    <h2>What happens to your data</h2>
+    <ul>
+      <li><strong>Your text and files never leave your device.</strong> Every tool runs as JavaScript in this browser tab. Closing the tab discards everything.</li>
+      <li><strong>No accounts, no cookies, no analytics, no ads.</strong> The site doesn't use any tracking or third-party scripts.</li>
+      <li><strong>The only thing saved</strong> is your light/dark theme choice, in your own browser's local storage.</li>
+      <li>Like any website, the hosting service sees standard request details (such as your IP address) when your browser downloads the pages. It never sees what you do with the tools.</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <h2>How this is enforced, not just promised</h2>
+    <p>Every page carries a strict <strong>Content-Security-Policy</strong>, a set of rules that your browser itself enforces:</p>
+    <pre class="out">connect-src 'none'     the page may not send or fetch anything over the network
+form-action 'none'     forms may not be submitted anywhere
+script-src  'self'     only this site's own code may run; no third-party scripts
+default-src 'none'     anything not listed above is blocked</pre>
+    <p>Even if a tool had a bug, the browser would refuse to upload your data, because the page has no permission to make network requests at all.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Check it yourself</h2>
+    <ol>
+      <li>Open a tool, then your browser's developer tools (F12) and the <strong>Network</strong> tab.</li>
+      <li>Use the tool: paste text, open a PDF, generate a QR code.</li>
+      <li>You'll see no requests leaving the page. You can even disconnect from the internet after the page has loaded: the tools keep working.</li>
+    </ol>
+    <p>The libraries used (pdf-lib, js-yaml and qrcode-generator, all MIT-licensed) are served from this site, not from a third-party CDN.</p>
+  </div>
+
+  <div class="panel">
+    <h2>If this ever changes</h2>
+    <p>If advertising is ever added to support the site, this page will say so first, and the tools will stay isolated so that ad code can't read anything you enter.</p>
+  </div>
+</main>
+</div>
+<aside class="slot-banner" id="slot-banner" aria-label="Support"></aside>
+<div id="site-footer"></div>
+</body>
+</html>

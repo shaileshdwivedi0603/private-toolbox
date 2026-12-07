@@ -1,0 +1,85 @@
+// Draws the parts every page shares: header, footer, the right-hand rail and the
+// reserved banner slot. Pages set data-root on <body> ("./", "../" or "../../")
+// so links work on any host and under any folder.
+import { SITE, TOOLS, CATEGORIES } from "./registry.js";
+import { el } from "./ui.js";
+
+const root = document.body.dataset.root || "./";
+const currentSlug = document.body.dataset.tool || "";
+
+function header() {
+  const toggle = el("button", { type: "button", class: "theme-toggle", "aria-label": "Switch light or dark theme" }, "◐");
+  toggle.addEventListener("click", () => {
+    const dark = getComputedStyle(document.documentElement).colorScheme === "dark";
+    const next = dark ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("theme", next); } catch (e) { /* not saved; still switches */ }
+  });
+  return el("header", { class: "site-header" },
+    el("a", { class: "skip-link", href: "#main" }, "Skip to content"),
+    el("div", { class: "inner" },
+      el("a", { class: "brand", href: root }, el("span", { class: "brand-mark", "aria-hidden": "true" }, "PT"), SITE.name),
+      el("nav", { class: "header-nav", "aria-label": "Site" },
+        el("span", { class: "privacy-badge", title: "Your data never leaves this device" }, "🔒 Runs locally"),
+        el("a", { href: root }, "All tools"),
+        el("a", { href: `${root}privacy/` }, "Privacy"),
+        toggle)));
+}
+
+function footer() {
+  return el("footer", { class: "site-footer" },
+    el("div", { class: "inner" },
+      el("p", {}, "Everything runs in your browser. Nothing you type or open is uploaded, stored or tracked. ",
+        el("a", { href: `${root}privacy/` }, "How this is enforced"), "."),
+      el("p", {}, `© ${new Date().getFullYear()} `, el("a", { href: SITE.authorUrl, rel: "noopener" }, SITE.author),
+        " · Free to use, no sign-up.")));
+}
+
+// Phase 1: the slots hold our own content. Their size is fixed in CSS so real
+// ad units can replace this later without shifting the page.
+function bannerSlot() {
+  return el("div", { class: "slot", "data-slot": "banner" },
+    el("span", {}, "✅ Free forever · no ads · no tracking · no sign-up"),
+    el("a", { href: root }, `Browse all ${TOOLS.length} tools`),
+    el("a", { href: SITE.authorUrl, rel: "noopener" }, `Made by ${SITE.author}`));
+}
+
+function railSlots() {
+  const tool = TOOLS.find((t) => t.slug === currentSlug);
+  const related = TOOLS.filter((t) => t.slug !== currentSlug && (!tool || t.category === tool.category));
+  return [
+    el("div", { class: "slot slot-rail", "data-slot": "rail" },
+      el("h3", {}, "🔒 Your data stays here"),
+      el("p", {}, "This tool runs entirely in your browser. The page's security policy blocks it from sending anything over the network."),
+      el("p", {}, el("a", { href: `${root}privacy/` }, "Read how it works"))),
+    el("div", { class: "slot" },
+      el("h3", {}, tool ? `More ${CATEGORIES.find((c) => c[0] === tool.category)[1]} tools` : "Tools"),
+      el("ul", {}, ...related.map((t) => el("li", {}, el("a", { href: `${root}tools/${t.slug}/` }, t.name))))),
+  ];
+}
+
+function mount(id, node) {
+  const target = document.getElementById(id);
+  if (target) target.replaceWith(node);
+}
+
+mount("site-header", header());
+mount("site-footer", footer());
+const banner = document.getElementById("slot-banner");
+if (banner) banner.append(bannerSlot());
+const rail = document.getElementById("rail");
+if (rail) {
+  rail.append(...railSlots());
+  rail.closest(".layout")?.classList.add("has-rail");
+}
+
+// Ctrl/Cmd+K or "/" jumps to the tool search on the home page
+document.addEventListener("keydown", (e) => {
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
+  if ((e.key === "k" && (e.ctrlKey || e.metaKey)) || (e.key === "/" && !typing)) {
+    const search = document.getElementById("search");
+    e.preventDefault();
+    if (search) search.focus();
+    else location.href = `${root}#search`;
+  }
+});

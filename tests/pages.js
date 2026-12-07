@@ -1,0 +1,250 @@
+// Page tests: each page is loaded in an iframe and used the way a person would,
+// then checked for the right result, no blocked requests and no errors.
+import { TOOLS } from "../assets/js/registry.js";
+
+export const tests = [];
+const test = (name, fn) => tests.push({ name, fn });
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function waitFor(check, what, timeout = 8000) {
+  const end = Date.now() + timeout;
+  while (Date.now() < end) {
+    try { if (check()) return; } catch (e) { /* not ready yet */ }
+    await sleep(50);
+  }
+  throw new Error(`timed out waiting for ${what}`);
+}
+
+function open(path) {
+  return new Promise((resolve, reject) => {
+    const frame = document.createElement("iframe");
+    frame.width = 1280; frame.height = 900;
+    frame.addEventListener("load", async () => {
+      const win = frame.contentWindow, doc = frame.contentDocument;
+      // record downloads instead of saving them
+      win.__downloads = [];
+      const create = win.URL.createObjectURL.bind(win.URL);
+      win.URL.createObjectURL = (blob) => { const url = create(blob); win.__blobs = { ...win.__blobs, [url]: blob }; return url; };
+      win.HTMLAnchorElement.prototype.click = function () {
+        if (this.download) win.__downloads.push({ name: this.download, blob: win.__blobs[this.href] });
+      };
+      try {
+        await waitFor(() => doc.querySelector(".site-header"), `the shell on ${path}`);
+        resolve({ frame, win, doc, $: (s) => doc.querySelector(s) });
+      } catch (e) { reject(e); }
+    });
+    frame.src = path;
+    document.getElementById("frames").append(frame);
+  });
+}
+
+function close(page) {
+  const problems = [...page.win.__cspViolations.map((v) => `CSP blocked: ${v}`), ...page.win.__errors];
+  page.frame.remove();
+  if (problems.length) throw new Error(problems.join("; "));
+}
+
+function type(page, selector, value) {
+  const node = page.$(selector);
+  node.value = value;
+  node.dispatchEvent(new page.win.Event("input", { bubbles: true }));
+}
+
+function drop(page, selector, files) {
+  const dt = new page.win.DataTransfer();
+  files.forEach((f) => dt.items.add(f));
+  page.$(selector).dispatchEvent(new page.win.DragEvent("drop", { dataTransfer: dt, bubbles: true }));
+}
+
+const text = (page, selector) => page.$(selector).textContent;
+
+// ---------- every page loads cleanly ----------
+for (const path of ["../", "../privacy/", ...TOOLS.map((t) => `../tools/${t.slug}/`)]) {
+  test(`page loads cleanly: ${path.replace("../", "/")}`, async () => {
+    const page = await open(path);
+    await sleep(150);
+    if (!page.doc.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content.includes("connect-src 'none'")) {
+      throw new Error("missing the connect-src 'none' policy");
+    }
+    if (!page.$("h1")) throw new Error("no heading");
+    close(page);
+  });
+}
+
+// ---------- tools in use ----------
+test("home: search filters the catalogue", async () => {
+  const p = await open("../");
+  if (p.doc.querySelectorAll(".card").length !== TOOLS.length) throw new Error("not every tool is listed");
+  type(p, "#search", "cron");
+  if (p.doc.querySelectorAll(".card").length !== 1) throw new Error("search for cron should show 1 tool");
+  type(p, "#search", "zzz");
+  if (!text(p, "#catalog").includes("No tool matches")) throw new Error("no empty-state message");
+  close(p);
+});
+
+test("json: format with sorted keys, convert to YAML, report errors", async () => {
+  const p = await open("../tools/json/");
+  type(p, "#input", '{"b":1,"a":[1,2]}');
+  p.$("#sort").checked = true;
+  p.$("#format").click();
+  if (p.$("#output").value !== '{\n  "a": [\n    1,\n    2\n  ],\n  "b": 1\n}') throw new Error(`format gave ${p.$("#output").value}`);
+  p.$("#to-yaml").click();
+  if (p.$("#output").value !== "a:\n  - 1\n  - 2\nb: 1\n") throw new Error(`yaml gave ${JSON.stringify(p.$("#output").value)}`);
+  type(p, "#input", '{\n  "a": 1,\n}');
+  p.$("#format").click();
+  if (!/Invalid JSON.*line 3/.test(text(p, "#status"))) throw new Error(`error was: ${text(p, "#status")}`);
+  close(p);
+});
+
+test("cron: describes the expression and lists 10 runs", async () => {
+  const p = await open("../tools/cron/");
+  type(p, "#expr", "0 9 * * 1-5");
+  if (text(p, "#description") !== "At 09:00, on Monday through Friday.") throw new Error(text(p, "#description"));
+  if (p.doc.querySelectorAll("#runs tbody tr").length !== 10) throw new Error("expected 10 runs");
+  if (p.doc.querySelectorAll("#builder input")[4].value !== "1-5") throw new Error("builder not synced");
+  type(p, "#expr", "61 * * * *");
+  if (!text(p, "#status").includes("out of range")) throw new Error("no error for minute 61");
+  close(p);
+});
+
+test("cidr: calculates a block and checks membership", async () => {
+  const p = await open("../tools/cidr/");
+  type(p, "#input", "192.168.1.77/24");
+  if (!text(p, "#result").includes("192.168.1.0/24") || !text(p, "#result").includes("254")) throw new Error(text(p, "#result"));
+  type(p, "#check-ip", "192.168.2.1");
+  if (!text(p, "#check-status").includes("outside")) throw new Error(text(p, "#check-status"));
+  close(p);
+});
+
+test("slo: downtime table and error budget", async () => {
+  const p = await open("../tools/slo/");
+  if (!text(p, "#downtime").includes("43m 12s")) throw new Error(text(p, "#downtime"));
+  type(p, "#used", "50m");
+  if (!text(p, "#budget-status").includes("exhausted")) throw new Error(text(p, "#budget-status"));
+  close(p);
+});
+
+test("timestamp: converts seconds to every format", async () => {
+  const p = await open("../tools/timestamp/");
+  type(p, "#input", "1700000000");
+  if (!text(p, "#formats").includes("2023-11-14T22:13:20.000Z")) throw new Error(text(p, "#formats"));
+  if (!text(p, "#zone-table").includes("Asia/Kolkata")) throw new Error("zone table missing");
+  close(p);
+});
+
+test("jwt: decodes a token", async () => {
+  const p = await open("../tools/jwt/");
+  type(p, "#token", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjMiLCJuYW1lIjoiQWRhIiwiaWF0IjoxNzAwMDAwMDAwLCJleHAiOjE3MDAwMDM2MDB9.sig");
+  if (!text(p, "#status").includes("expired")) throw new Error(text(p, "#status"));
+  if (!text(p, "#result").includes('"name": "Ada"')) throw new Error("payload missing");
+  close(p);
+});
+
+test("encode: Base64 and URL round trip", async () => {
+  const p = await open("../tools/encode/");
+  type(p, "#input", "héllo 👋");
+  p.$("#encode").click();
+  if (p.$("#output").value !== "aMOpbGxvIPCfkYs=") throw new Error(p.$("#output").value);
+  p.$("#swap").click();
+  p.$("#decode").click();
+  if (p.$("#output").value !== "héllo 👋") throw new Error(p.$("#output").value);
+  p.$('[data-mode="url"]').click();
+  type(p, "#input", "a b&c");
+  p.$("#encode").click();
+  if (p.$("#output").value !== "a%20b%26c") throw new Error(p.$("#output").value);
+  close(p);
+});
+
+test("hash: SHA-256 of text, and checksum verification", async () => {
+  const p = await open("../tools/hash/");
+  type(p, "#text", "abc");
+  const sha256 = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+  await waitFor(() => text(p, "#hashes").includes(sha256), "the SHA-256 hash");
+  type(p, "#expected", sha256.toUpperCase());
+  if (!text(p, "#verify").includes("Matches the SHA-256")) throw new Error(text(p, "#verify"));
+  close(p);
+});
+
+test("regex: highlights matches and stops a runaway pattern", async () => {
+  const p = await open("../tools/regex/");
+  type(p, "#text", "a1b22c333");
+  type(p, "#pattern", "(\\d)(\\d*)");
+  await waitFor(() => p.doc.querySelectorAll("#highlight mark").length === 3, "3 highlighted matches");
+  if (p.doc.querySelectorAll("#groups tbody tr").length !== 3) throw new Error("groups table");
+  type(p, "#text", "a".repeat(40) + "!");
+  type(p, "#pattern", "^(a+)+$");
+  await waitFor(() => text(p, "#status").includes("too slow"), "the timeout message", 6000);
+  close(p);
+});
+
+test("diff: counts added and removed lines", async () => {
+  const p = await open("../tools/diff/");
+  p.$("#left").value = "one\ntwo\nthree";
+  p.$("#right").value = "one\n2\nthree\nfour";
+  p.$("#compare").click();
+  if (!text(p, "#status").startsWith("2 lines added, 1 removed")) throw new Error(text(p, "#status"));
+  if (p.doc.querySelectorAll("#result .add").length !== 2) throw new Error("added lines not marked");
+  close(p);
+});
+
+test("qr: draws a code and saves PNG and SVG", async () => {
+  const p = await open("../tools/qr/");
+  type(p, "#text", "https://example.com/héllo");
+  await waitFor(() => p.$("#canvas").width > 100, "the QR code");
+  p.$("#svg").click();
+  p.$("#png").click();
+  await waitFor(() => p.win.__downloads.length === 2, "two downloads");
+  const svg = await p.win.__downloads.find((d) => d.name === "qr-code.svg").blob.text();
+  if (!svg.startsWith("<svg")) throw new Error("bad SVG");
+  close(p);
+});
+
+// A PDF with `pages` pages, made with the page's own copy of pdf-lib.
+// (addPage() with no size: an array from this window would fail pdf-lib's
+// instanceof Array check inside the iframe's separate JavaScript realm.)
+async function makePdf(win, pages, name) {
+  const doc = await win.PDFLib.PDFDocument.create();
+  for (let i = 0; i < pages; i++) doc.addPage();
+  return new win.File([await doc.save()], name, { type: "application/pdf" });
+}
+const pageCount = async (win, blob) => (await win.PDFLib.PDFDocument.load(await blob.arrayBuffer())).getPageCount();
+
+test("pdf: merge two files, then extract and split pages", async () => {
+  const p = await open("../tools/pdf/");
+  drop(p, "#merge-drop", [await makePdf(p.win, 2, "a.pdf"), await makePdf(p.win, 3, "b.pdf")]);
+  if (p.doc.querySelectorAll("#merge-list li").length !== 2) throw new Error("files not listed");
+  p.$("#merge").click();
+  await waitFor(() => p.win.__downloads.length === 1, "the merged PDF");
+  const merged = p.win.__downloads[0].blob;
+  if (await pageCount(p.win, merged) !== 5) throw new Error("merged PDF should have 5 pages");
+
+  drop(p, "#split-drop", [new p.win.File([merged], "merged.pdf", { type: "application/pdf" })]);
+  await waitFor(() => text(p, "#split-info").includes("5 pages"), "the page count");
+  type(p, "#ranges", "1-2, 5");
+  p.$("#extract").click();
+  await waitFor(() => p.win.__downloads.length === 2, "the extracted PDF");
+  if (await pageCount(p.win, p.win.__downloads[1].blob) !== 3) throw new Error("extract should give 3 pages");
+  p.$("#split").click();
+  await waitFor(() => p.win.__downloads.length === 4, "two split files");
+  const counts = [await pageCount(p.win, p.win.__downloads[2].blob), await pageCount(p.win, p.win.__downloads[3].blob)];
+  if (JSON.stringify(counts) !== "[2,1]") throw new Error(`split gave ${counts}`);
+  if (p.win.__downloads[3].name !== "merged-p5.pdf") throw new Error(p.win.__downloads[3].name);
+  close(p);
+});
+
+test("image: converts and resizes a PNG to JPEG", async () => {
+  const p = await open("../tools/image/");
+  const canvas = p.doc.createElement("canvas");
+  canvas.width = 800; canvas.height = 400;
+  const ctx = canvas.getContext("2d");
+  for (let i = 0; i < 400; i++) { ctx.fillStyle = `hsl(${i}, 70%, 50%)`; ctx.fillRect(i * 2, 0, 2, 400); }
+  const blob = await new Promise((r) => canvas.toBlob(r, "image/png"));
+  p.$("#max").value = "200";
+  drop(p, "#drop", [new p.win.File([blob], "photo.png", { type: "image/png" })]);
+  await waitFor(() => text(p, "#status").includes("→ 200×100"), "the conversion")
+    .catch((e) => { throw new Error(`${e.message}; status was "${text(p, "#status")}"`); });
+  p.$("#save").click();
+  await waitFor(() => p.win.__downloads.length === 1, "the download");
+  if (p.win.__downloads[0].name !== "photo.jpg" || p.win.__downloads[0].blob.type !== "image/jpeg") throw new Error("wrong output");
+  close(p);
+});

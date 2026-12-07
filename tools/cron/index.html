@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; worker-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Cron Generator & Explainer · Private Toolbox</title>
+<meta name="description" content="Build cron expressions, read them in plain English and see the next run times.">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script src="../../assets/js/theme.js"></script>
+<script type="module" src="../../assets/js/shell.js"></script>
+<script type="module" src="../../assets/js/tools/cron.js"></script>
+</head>
+<body data-root="../../" data-tool="cron">
+<div id="site-header"></div>
+<div class="layout">
+<main id="main">
+  <h1>Cron Generator & Explainer</h1>
+  <p class="lede">Type or build a standard 5-field cron expression to read it in plain English and see when it will run next.</p>
+  <noscript><p>This tool needs JavaScript, which runs only on your device.</p></noscript>
+
+  <div class="panel">
+    <div class="field">
+      <label for="expr">Cron expression</label>
+      <input type="text" id="expr" class="big" value="*/15 9-17 * * 1-5" spellcheck="false" autocomplete="off">
+    </div>
+    <p class="big-text" id="description" aria-live="polite"></p>
+    <p class="status" id="status" role="status"></p>
+    <div class="row" id="presets" aria-label="Common schedules"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Build it field by field</h2>
+    <div class="cards" id="builder"></div>
+    <p class="hint">Each field accepts <code>*</code> (any), a value (<code>5</code>), a list (<code>1,15</code>), a range (<code>1-5</code>) or a step (<code>*/10</code>). Months and weekdays also accept names: <code>JAN</code>, <code>MON-FRI</code>.</p>
+  </div>
+
+  <div class="panel">
+    <div class="row">
+      <h2>Next 10 runs</h2>
+      <div class="seg" role="group" aria-label="Time zone">
+        <button type="button" id="tz-local" aria-pressed="true">Local time</button>
+        <button type="button" id="tz-utc" aria-pressed="false">UTC</button>
+      </div>
+    </div>
+    <div class="table-wrap" id="runs"></div>
+  </div>
+</main>
+<aside class="rail" id="rail" aria-label="About this tool"></aside>
+</div>
+<aside class="slot-banner" id="slot-banner" aria-label="Support"></aside>
+<div id="site-footer"></div>
+</body>
+</html>

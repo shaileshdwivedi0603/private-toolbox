@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; worker-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Timestamp Converter · Private Toolbox</title>
+<meta name="description" content="Convert Unix timestamps and dates across time zones, privately in your browser.">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script src="../../assets/js/theme.js"></script>
+<script type="module" src="../../assets/js/shell.js"></script>
+<script type="module" src="../../assets/js/tools/timestamp.js"></script>
+</head>
+<body data-root="../../" data-tool="timestamp">
+<div id="site-header"></div>
+<div class="layout">
+<main id="main">
+  <h1>Timestamp Converter</h1>
+  <p class="lede">Paste a Unix timestamp (seconds, milliseconds, microseconds or nanoseconds) or a date, and see it in every format and time zone.</p>
+  <noscript><p>This tool needs JavaScript, which runs only on your device.</p></noscript>
+
+  <div class="panel">
+    <p class="hint">Current Unix time: <strong class="mono" id="clock"></strong></p>
+    <div class="field">
+      <label for="input">Timestamp or date</label>
+      <input type="text" id="input" class="big" spellcheck="false" autocomplete="off" placeholder="1700000000 or 2026-12-07T14:30:00Z">
+    </div>
+    <div class="row"><button type="button" id="now">Use now</button></div>
+    <p class="status" id="status" role="status"></p>
+    <div id="formats"></div>
+  </div>
+
+  <div class="panel">
+    <h2>In other time zones</h2>
+    <div class="row">
+      <input type="text" id="zone" list="zones" placeholder="Add a time zone, e.g. Europe/Paris" aria-label="Time zone to add">
+      <datalist id="zones"></datalist>
+      <button type="button" id="add-zone">Add</button>
+    </div>
+    <div class="table-wrap" id="zone-table"></div>
+  </div>
+</main>
+<aside class="rail" id="rail" aria-label="About this tool"></aside>
+</div>
+<aside class="slot-banner" id="slot-banner" aria-label="Support"></aside>
+<div id="site-footer"></div>
+</body>
+</html>

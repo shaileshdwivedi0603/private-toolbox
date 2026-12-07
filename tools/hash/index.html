@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; worker-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Hash Generator · Private Toolbox</title>
+<meta name="description" content="SHA-1, SHA-256, SHA-384 and SHA-512 hashes of text or files, and checksum verification, privately in your browser.">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script src="../../assets/js/theme.js"></script>
+<script type="module" src="../../assets/js/shell.js"></script>
+<script type="module" src="../../assets/js/tools/hash.js"></script>
+</head>
+<body data-root="../../" data-tool="hash">
+<div id="site-header"></div>
+<div class="layout">
+<main id="main">
+  <h1>Hash Generator</h1>
+  <p class="lede">Compute SHA hashes of text or a file, or check a download against its published checksum. Uses your browser's built-in Web Crypto.</p>
+  <noscript><p>This tool needs JavaScript, which runs only on your device.</p></noscript>
+
+  <div class="panel">
+    <div class="field">
+      <label for="text">Text</label>
+      <textarea id="text" class="short" spellcheck="false"></textarea>
+    </div>
+    <p class="hint">or</p>
+    <div class="dropzone" id="drop" tabindex="0" role="button">Drop a file here, or click to choose one (it stays on your device)</div>
+    <input type="file" id="file" hidden>
+    <p class="status" id="status" role="status"></p>
+    <div class="table-wrap" id="hashes"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Verify a checksum</h2>
+    <input type="text" id="expected" class="mono" placeholder="Paste the expected hash" aria-label="Expected hash" spellcheck="false">
+    <p class="status" id="verify" role="status"></p>
+  </div>
+</main>
+<aside class="rail" id="rail" aria-label="About this tool"></aside>
+</div>
+<aside class="slot-banner" id="slot-banner" aria-label="Support"></aside>
+<div id="site-footer"></div>
+</body>
+</html>

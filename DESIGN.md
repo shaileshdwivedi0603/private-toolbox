@@ -1,0 +1,93 @@
+# Private Toolbox: Design
+
+**Status:** v1 built and tested locally (13 tools). Not yet published or deployed.
+
+## 1. Goals
+
+- Useful everyday and developer tools on one site, **free**, with **no sign-up and no payment details**.
+- **No user data is stored or sent anywhere.** Every tool runs in the browser.
+- The privacy promise is **provable**: enforced by the browser, checkable by anyone.
+- Near-zero running cost, and nothing on a server to operate or secure.
+- Room to **earn later** without breaking the promise (section 5).
+- A portfolio piece that shows SRE judgement: security by default, tests, clear operations.
+
+## 2. Architecture
+
+A static site: plain HTML, CSS and JavaScript modules. **No backend and no build step.**
+
+```mermaid
+flowchart LR
+    U((Visitor)) -- downloads pages once --> H[Static hosting<br/>S3 + CloudFront]
+    U --> B[Browser tab]
+    B -- runs --> T[Tool code<br/>assets/js]
+    T -. "connect-src 'none'<br/>no network access" .-x N[(Internet)]
+```
+
+- Each tool is one page, `tools/<slug>/index.html`, plus one script, `assets/js/tools/<slug>.js`.
+- Shared parts (header, footer, ad/support slots, related tools) are drawn by `assets/js/shell.js` from `assets/js/registry.js`, so adding a tool is one registry entry.
+- Logic that can be wrong in subtle ways (cron, CIDR, diff, SLO maths, JWT, encodings, timestamps, page ranges) lives in `assets/js/lib/` as pure functions with unit tests.
+- Third-party libraries are copied into `assets/vendor/` with pinned versions and verified checksums, never loaded from a CDN.
+- Work that could freeze the page runs in a Web Worker with a time limit (the regex tester).
+
+## 3. Security model
+
+Every page carries the same policy, in a `<meta>` tag (checked by `scripts/check_site.py`):
+
+| Directive | Value | Why |
+|---|---|---|
+| `connect-src` | `'none'` | **No fetch, XHR, WebSocket or beacon at all: user data physically can't be sent** |
+| `script-src` | `'self'` | Only our own files; no inline or third-party scripts |
+| `style-src` | `'self'` | No inline styles |
+| `img-src` | `'self' data: blob:` | Previews of local images and generated QR codes |
+| `worker-src` | `'self' blob:` | The regex worker |
+| `form-action`, `base-uri` | `'none'` | No form posts; no base-URL hijacking |
+| `default-src` | `'none'` | Everything else is blocked |
+
+Other rules:
+- The DOM is built from text nodes only (no `innerHTML`), so pasted text is never treated as HTML. `check_site.py` rejects `innerHTML`, `eval(`, `fetch(` and other network APIs in our own code.
+- Only the light/dark theme choice is stored, in the visitor's own `localStorage`. No cookies, analytics or third-party requests.
+- The hosting will add headers that can't go in a `<meta>` tag: `frame-ancestors 'none'`, HSTS, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` and a restrictive `Permissions-Policy`. `scripts/serve.py` sends the same set locally.
+
+## 4. Testing
+
+| Check | What it proves |
+|---|---|
+| `scripts/check_site.py` | Every page has exactly the site policy, no inline code, no third-party references, no broken links, no network APIs in our code; the registry matches the files |
+| `scripts/run_tests.py` → unit tests | The logic modules, including edge cases (Feb 29 and impossible cron schedules, /31 and /32 subnets, UTF-8 Base64, expired JWTs) |
+| `scripts/run_tests.py` → page tests | Every page loads with **zero CSP violations and zero errors**, and each tool works when used: PDFs are really merged and split, an image is converted, QR files are generated, a runaway regex is stopped |
+| `tests/mobile.html` | Layouts at phone width (375 px) |
+
+## 5. Advertising and earning: phased plan
+
+The layout reserves fixed-size slots from day one, so adding real ad units later causes **no layout shift**:
+- a **banner** below each tool (minimum height 90 px, for a 728×90 or responsive unit);
+- a **rail** on wide screens (300 px wide, minimum height 250 px, for a 300×250 unit).
+
+| Phase | When | What goes in the slots | Policy changes |
+|---|---|---|---|
+| **1 (now)** | Launch | Our own content: the privacy explanation, related tools, links to the author | None |
+| **2** | Steady traffic (~10k views/month) | Donations (GitHub Sponsors / Buy Me a Coffee) and **EthicalAds** (developer ads, no tracking cookies) or a self-hosted static sponsor image | Only what the chosen provider needs (e.g. its image host in `img-src`), still no tracking |
+| **3** | Only if worthwhile | Google AdSense or similar | **Tool isolation first** (below), a cookie-consent banner for EU/UK visitors, and an updated privacy page |
+
+**Phase 3 isolation design:** each tool moves into an iframe served from a **separate subdomain** (for example `run.example.com`), which keeps the current strict policy, including `connect-src 'none'`. The outer page on the main domain hosts the ads. Because the two are different origins, ad scripts cannot read the frame's contents. The promise then becomes "your data never leaves your device", which stays true. "No tracking" would no longer be true, and the privacy page will say so.
+
+Before earning any income, check the employer's policy on paid side projects.
+
+## 6. Hosting and cost
+
+Plan: reuse the portfolio site's AWS setup (private S3 bucket + CloudFront with Origin Access Control, a CloudFront Function for `index.html` paths, and a response-headers policy for the security headers).
+
+| Item | Estimated monthly cost |
+|---|---|
+| CloudFront | $0 within the always-free tier (1 TB transfer, 10M requests per month) |
+| S3 storage (about 1 MB) | under $0.01 |
+| Domain (optional) | about $13-15/year, plus $0.50/month for a Route 53 hosted zone |
+
+Alternatives at $0: Cloudflare Pages (supports custom headers) or GitHub Pages (custom headers are limited, but the `<meta>` policy still applies).
+
+## 7. Roadmap
+
+- **Next tools:** YAML/Kubernetes manifest checker, JSON ↔ CSV, SQL formatter, UUID/ULID and password generator, Markdown preview, unit and number-base converters, color converter and contrast checker, PDF → images, image → PDF, OCR (Tesseract.js, large download).
+- **Not planned:** Word/Excel/PowerPoint → PDF. High-quality conversion needs a server (LibreOffice), which would break the no-upload promise.
+- Installable offline app (service worker + manifest), so the tools work with no connection at all.
+- Publish the source on GitHub (choose a license first) and link it from the privacy page.

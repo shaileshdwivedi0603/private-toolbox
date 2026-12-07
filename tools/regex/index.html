@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; worker-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Regex Tester · Private Toolbox</title>
+<meta name="description" content="Test JavaScript regular expressions, highlight matches and inspect capture groups, privately in your browser.">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script src="../../assets/js/theme.js"></script>
+<script type="module" src="../../assets/js/shell.js"></script>
+<script type="module" src="../../assets/js/tools/regex.js"></script>
+</head>
+<body data-root="../../" data-tool="regex">
+<div id="site-header"></div>
+<div class="layout">
+<main id="main">
+  <h1>Regex Tester</h1>
+  <p class="lede">Test a JavaScript regular expression against your text. Matches are highlighted as you type.</p>
+  <noscript><p>This tool needs JavaScript, which runs only on your device.</p></noscript>
+
+  <div class="panel">
+    <div class="field">
+      <label for="pattern">Pattern</label>
+      <input type="text" id="pattern" class="big" spellcheck="false" autocomplete="off" placeholder="(\d{3})-(\d{4})">
+    </div>
+    <div class="row">
+      <span class="hint">Flags:</span>
+      <label class="hint"><input type="checkbox" class="flag" value="g" checked> g global</label>
+      <label class="hint"><input type="checkbox" class="flag" value="i"> i ignore case</label>
+      <label class="hint"><input type="checkbox" class="flag" value="m"> m multiline</label>
+      <label class="hint"><input type="checkbox" class="flag" value="s"> s dot matches newline</label>
+      <label class="hint"><input type="checkbox" class="flag" value="u"> u unicode</label>
+    </div>
+    <p class="status" id="status" role="status"></p>
+    <div class="field">
+      <label for="text">Test text</label>
+      <textarea id="text" class="short" spellcheck="false" placeholder="Call 555-1234 or 555-9876"></textarea>
+    </div>
+    <h2>Matches</h2>
+    <pre class="out" id="highlight" aria-live="polite"></pre>
+    <div class="table-wrap" id="groups"></div>
+  </div>
+</main>
+<aside class="rail" id="rail" aria-label="About this tool"></aside>
+</div>
+<aside class="slot-banner" id="slot-banner" aria-label="Support"></aside>
+<div id="site-footer"></div>
+</body>
+</html>

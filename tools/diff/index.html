@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; worker-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Text Diff · Private Toolbox</title>
+<meta name="description" content="Compare two texts line by line, privately in your browser.">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script src="../../assets/js/theme.js"></script>
+<script type="module" src="../../assets/js/shell.js"></script>
+<script type="module" src="../../assets/js/tools/diff.js"></script>
+</head>
+<body data-root="../../" data-tool="diff">
+<div id="site-header"></div>
+<div class="layout">
+<main id="main">
+  <h1>Text Diff</h1>
+  <p class="lede">Paste two versions of a text, config or code to see which lines were added or removed.</p>
+  <noscript><p>This tool needs JavaScript, which runs only on your device.</p></noscript>
+
+  <div class="panel">
+    <div class="grid-2">
+      <div class="field">
+        <label for="left">Original</label>
+        <textarea id="left" class="short" spellcheck="false"></textarea>
+      </div>
+      <div class="field">
+        <label for="right">Changed</label>
+        <textarea id="right" class="short" spellcheck="false"></textarea>
+      </div>
+    </div>
+    <div class="row">
+      <button type="button" class="primary" id="compare">Compare</button>
+      <button type="button" id="swap">Swap sides</button>
+      <label class="hint"><input type="checkbox" id="ignore-ws"> Ignore whitespace differences</label>
+      <label class="hint"><input type="checkbox" id="only-changes"> Show only changes</label>
+    </div>
+    <p class="status" id="status" role="status"></p>
+    <div id="result"></div>
+  </div>
+</main>
+<aside class="rail" id="rail" aria-label="About this tool"></aside>
+</div>
+<aside class="slot-banner" id="slot-banner" aria-label="Support"></aside>
+<div id="site-footer"></div>
+</body>
+</html>

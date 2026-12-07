@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; worker-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Private Toolbox · Free tools that run in your browser</title>
+<meta name="description" content="Free developer and everyday tools (JSON, cron, JWT, PDF, images and more) that run entirely in your browser. No uploads, no tracking, no sign-up.">
+<link rel="stylesheet" href="assets/css/site.css">
+<script src="assets/js/theme.js"></script>
+<script type="module" src="assets/js/shell.js"></script>
+<script type="module" src="assets/js/home.js"></script>
+</head>
+<body data-root="./">
+<div id="site-header"></div>
+<div class="layout">
+<main id="main">
+  <section class="hero">
+    <h1>Private Toolbox</h1>
+    <p class="lede">Free developer and everyday tools that run entirely in your browser. Nothing you paste or open is uploaded, stored or tracked, and there's no sign-up.</p>
+    <div class="search">
+      <label for="search" class="hint">Find a tool (press <kbd>/</kbd> or <kbd>Ctrl</kbd>+<kbd>K</kbd>)</label>
+      <input type="search" id="search" placeholder="json, cron, pdf, jwt…" autocomplete="off">
+    </div>
+  </section>
+  <noscript><p>These tools need JavaScript, which runs only on your device.</p></noscript>
+  <div id="catalog"></div>
+</main>
+</div>
+<aside class="slot-banner" id="slot-banner" aria-label="Support"></aside>
+<div id="site-footer"></div>
+</body>
+</html>

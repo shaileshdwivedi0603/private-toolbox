@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; worker-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>QR Code Generator · Private Toolbox</title>
+<meta name="description" content="Make a QR code for a link, Wi-Fi details or any text, and download it as PNG or SVG. No tracking links.">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script src="../../assets/js/theme.js"></script>
+<script src="../../assets/vendor/qrcode.js"></script>
+<script type="module" src="../../assets/js/shell.js"></script>
+<script type="module" src="../../assets/js/tools/qr.js"></script>
+</head>
+<body data-root="../../" data-tool="qr">
+<div id="site-header"></div>
+<div class="layout">
+<main id="main">
+  <h1>QR Code Generator</h1>
+  <p class="lede">The QR code contains exactly what you type: no redirect or tracking link in between, and it never expires.</p>
+  <noscript><p>This tool needs JavaScript, which runs only on your device.</p></noscript>
+
+  <div class="panel">
+    <div class="field">
+      <label for="text">Text or link</label>
+      <textarea id="text" class="short" spellcheck="false">https://example.com</textarea>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="ecc">Error correction</label>
+        <select id="ecc">
+          <option value="L">Low (7%)</option><option value="M" selected>Medium (15%)</option>
+          <option value="Q">Quartile (25%)</option><option value="H">High (30%)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="scale">Size</label>
+        <select id="scale">
+          <option value="4">Small</option><option value="8" selected>Medium</option><option value="12">Large</option>
+        </select>
+      </div>
+    </div>
+    <p class="status" id="status" role="status"></p>
+    <div class="qr-box"><canvas id="canvas" role="img" aria-label="QR code"></canvas></div>
+    <div class="row">
+      <button type="button" class="primary" id="png">Download PNG</button>
+      <button type="button" id="svg">Download SVG</button>
+    </div>
+  </div>
+</main>
+<aside class="rail" id="rail" aria-label="About this tool"></aside>
+</div>
+<aside class="slot-banner" id="slot-banner" aria-label="Support"></aside>
+<div id="site-footer"></div>
+</body>
+</html>

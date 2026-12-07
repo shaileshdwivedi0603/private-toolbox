@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; worker-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>JWT Decoder · Private Toolbox</title>
+<meta name="description" content="Decode a JSON Web Token's header and claims, with expiry checks. The token never leaves your browser.">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script src="../../assets/js/theme.js"></script>
+<script type="module" src="../../assets/js/shell.js"></script>
+<script type="module" src="../../assets/js/tools/jwt.js"></script>
+</head>
+<body data-root="../../" data-tool="jwt">
+<div id="site-header"></div>
+<div class="layout">
+<main id="main">
+  <h1>JWT Decoder</h1>
+  <p class="lede">Paste a JSON Web Token to read its header and claims. Tokens are credentials: this page decodes them locally and never sends them anywhere.</p>
+  <noscript><p>This tool needs JavaScript, which runs only on your device.</p></noscript>
+
+  <div class="panel">
+    <div class="field">
+      <label for="token">Token</label>
+      <textarea id="token" class="short" spellcheck="false" placeholder="eyJhbGciOi…"></textarea>
+    </div>
+    <p class="status" id="status" role="status"></p>
+    <p class="hint">Decoding only: the signature is <strong>not</strong> verified, because that needs the issuer's secret or public key. Don't trust a token's contents just because it decodes.</p>
+  </div>
+
+  <div id="result"></div>
+</main>
+<aside class="rail" id="rail" aria-label="About this tool"></aside>
+</div>
+<aside class="slot-banner" id="slot-banner" aria-label="Support"></aside>
+<div id="site-footer"></div>
+</body>
+</html>

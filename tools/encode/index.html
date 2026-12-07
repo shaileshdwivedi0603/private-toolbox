@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; worker-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Base64 & URL Encoder · Private Toolbox</title>
+<meta name="description" content="Encode and decode Base64, Base64URL, URL percent-encoding and HTML entities, privately in your browser.">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script src="../../assets/js/theme.js"></script>
+<script type="module" src="../../assets/js/shell.js"></script>
+<script type="module" src="../../assets/js/tools/encode.js"></script>
+</head>
+<body data-root="../../" data-tool="encode">
+<div id="site-header"></div>
+<div class="layout">
+<main id="main">
+  <h1>Base64 & URL Encoder</h1>
+  <p class="lede">Encode or decode text. Base64 handles UTF-8 correctly, so accents and emoji survive the round trip.</p>
+  <noscript><p>This tool needs JavaScript, which runs only on your device.</p></noscript>
+
+  <div class="panel">
+    <div class="row">
+      <div class="seg" role="group" aria-label="Encoding" id="modes">
+        <button type="button" data-mode="base64" aria-pressed="true">Base64</button>
+        <button type="button" data-mode="base64url" aria-pressed="false">Base64URL</button>
+        <button type="button" data-mode="url" aria-pressed="false">URL</button>
+        <button type="button" data-mode="html" aria-pressed="false">HTML entities</button>
+      </div>
+    </div>
+    <div class="row">
+      <button type="button" class="primary" id="encode">Encode ↓</button>
+      <button type="button" id="decode">Decode ↓</button>
+      <button type="button" id="swap">↑ Use output as input</button>
+    </div>
+    <p class="status" id="status" role="status"></p>
+    <div class="grid-2">
+      <div class="field">
+        <label for="input">Input</label>
+        <textarea id="input" class="short" spellcheck="false"></textarea>
+      </div>
+      <div class="field">
+        <label for="output">Output <span id="actions"></span></label>
+        <textarea id="output" class="short" spellcheck="false" readonly></textarea>
+      </div>
+    </div>
+  </div>
+</main>
+<aside class="rail" id="rail" aria-label="About this tool"></aside>
+</div>
+<aside class="slot-banner" id="slot-banner" aria-label="Support"></aside>
+<div id="site-footer"></div>
+</body>
+</html>
