@@ -49,6 +49,8 @@ After changing any page or asset, run `python scripts/update_sw.py` to refresh t
 ```
 index.html                 home page: search + catalogue
 privacy/                   how the privacy guarantee is enforced
+feedback/                  bug reports and tool requests, by email or GitHub (no form: the site sends nothing)
+.github/ISSUE_TEMPLATE/    bug report and tool request templates
 tools/<slug>/index.html    one page per tool
 assets/css/site.css        the only stylesheet (light and dark themes)
 assets/js/registry.js      site name and the list of tools

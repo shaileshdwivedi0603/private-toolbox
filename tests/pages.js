@@ -66,7 +66,7 @@ async function expectNoNetwork(page) {
 }
 
 // ---------- every page loads cleanly ----------
-for (const path of ["../", "../privacy/", ...TOOLS.map((t) => `../tools/${t.slug}/`)]) {
+for (const path of ["../", "../privacy/", "../feedback/", ...TOOLS.map((t) => `../tools/${t.slug}/`)]) {
   test(`page loads cleanly: ${path.replace("../", "/")}`, async () => {
     const page = await open(path);
     await sleep(150);
@@ -324,6 +324,29 @@ test("install: the button shows instructions, or opens the browser's own install
   button.click();
   await waitFor(() => prompted && button.hidden, "the install prompt");
   close(p);
+});
+
+test("feedback: email and GitHub links, browser details only, nothing sent", async () => {
+  const p = await open("../feedback/");
+  for (const [id, subject] of [["#mail-bug", "Bug report"], ["#mail-tool", "Tool request"], ["#mail-general", "Feedback"]]) {
+    const href = p.$(id).getAttribute("href");
+    if (!href.startsWith("mailto:feedback.theoffgridtoolbox@gmail.com?")) throw new Error(`${id} goes to ${href}`);
+    const params = new URLSearchParams(href.split("?")[1]);
+    if (!params.get("subject").startsWith(subject)) throw new Error(`${id} subject is "${params.get("subject")}"`);
+    if (!params.get("body").includes("don't include passwords")) throw new Error(`${id} body lacks the secrets warning`);
+  }
+  const issues = [...p.doc.querySelectorAll('a[href^="https://github.com/shaileshdwivedi0603/private-toolbox/issues"]')];
+  if (issues.length !== 3) throw new Error("expected 3 GitHub links");
+  // the copied details are only browser information
+  const details = text(p, "#details");
+  if (!details.startsWith("Browser: ") || details.split("\n").length !== 3) throw new Error(details);
+  if (p.doc.querySelector("form")) throw new Error("the feedback page must not have a form");
+  await expectNoNetwork(p);
+  close(p);
+  // every page's footer links to it
+  const home = await open("../");
+  if (!home.$('.site-footer a[href$="feedback/"]')) throw new Error("no Feedback link in the footer");
+  close(home);
 });
 
 test("paste anything: a pasted JWT opens in the JWT Decoder, and the hand-off is deleted", async () => {

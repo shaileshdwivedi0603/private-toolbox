@@ -48,7 +48,8 @@ function footer() {
       el("p", {}, "Everything runs in your browser. Nothing you type or open is uploaded, stored or tracked. ",
         el("a", { href: `${root}privacy/` }, "How this is enforced"), "."),
       el("p", {}, `© ${new Date().getFullYear()} `, el("a", { href: SITE.authorUrl, rel: "noopener" }, SITE.author),
-        " · Free to use, no sign-up · ", el("a", { href: SITE.sourceUrl, rel: "noopener" }, "Open source (MIT)"))));
+        " · Free to use, no sign-up · ", el("a", { href: SITE.sourceUrl, rel: "noopener" }, "Open source (MIT)"),
+        " · ", el("a", { href: `${root}feedback/` }, "Feedback"))));
 }
 
 // Phase 1: the slots hold our own content. Their size is fixed in CSS so real
@@ -57,6 +58,7 @@ function bannerSlot() {
   return el("div", { class: "slot", "data-slot": "banner" },
     el("span", {}, "✅ Free forever · no ads · no tracking · no sign-up"),
     el("a", { href: root }, `Browse all ${TOOLS.length} tools`),
+    el("a", { href: `${root}feedback/` }, "💬 Suggest a tool"),
     el("a", { href: SITE.authorUrl, rel: "noopener" }, `Made by ${SITE.author}`));
 }
 

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; worker-src 'self' blob:; manifest-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1f6feb">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAB3UlEQVR42u2XPWgTYRjHf+/dJWnTNKTBUCihsS1KxaGK4qCDiuBmkXbp4lIQutSPwSyCu4NwlQ5uYgcddNDJqggqTgVBS61TSkIt9IuStPFyXnJ3HWJtE2KR1rtzuP/4Pnfv//c+73MP9wgaKHV9xcYB5cYSon5NuGG8G4jktnm9l+S2eT2EhMcSXpx+pzzPgA/gAyh/81BPu8y1i2HOHA4QC0ssFkxefjG4/0pjQ69+RM9vxjiW+vN2B2+s7g3gZFeARyNRWkLbXTsZl7l6vplzR4IMqPnfEP+8DygyvLvdRjIuM7tQIf2kSHbV5MLRIHeHIjQFBBMfde48K9a8l1UPANB/L8/0fGXvNXD6UJBkXMa2YXRig5nvFYq6zYtPP3n4QQfg0vEQQjhUhL0dMgDL6xaZJbMmNpUpA9DWIoiFhTMA8q9oozuydiyalkMZyK5Ud26PSnQl5JrYqe5q/S4VLNZLtjMA778ZrP2wEALUK630dihEmgSXT4QYPtsMwNMp3bk+oBk2tx4XeTAcpa9TYTIdq4l/zlUYf11ythO+/WowqOZ5M2NQ0GzKJswtm6iTGkPjBfSy7f8P+AA+wP4AGo1Lbik3lhD/xxV4kYUtT2m3ydWN4VR4PZ5vAoEKpVtYh8OGAAAAAElFTkSuQmCC" type="image/png" sizes="32x32">
+<title>Feedback · Offgrid Toolbox</title>
+<meta name="description" content="Report a bug or suggest a tool for The Offgrid Toolbox, by email or on GitHub.">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script src="../assets/js/theme.js"></script>
+<script type="module" src="../assets/js/shell.js"></script>
+<script type="module" src="../assets/js/feedback.js"></script>
+</head>
+<body data-root="../">
+<div id="site-header"></div>
+<div class="layout">
+<main id="main">
+  <h1>Feedback</h1>
+  <p class="lede">Found a bug, or want a tool that isn't here yet? I'd love to hear from you.</p>
+
+  <div class="panel">
+    <h2>📧 Email</h2>
+    <p>These links open <strong>your own email app</strong> with a short template. You decide what to write and you send it yourself. This site never sends anything.</p>
+    <div class="row">
+      <a class="button primary" id="mail-bug" href="mailto:feedback.theoffgridtoolbox@gmail.com?subject=Bug%20report%3A%20&amp;body=Which%20tool%3A%0D%0A%0D%0AWhat%20happened%3A%0D%0A%0D%0AWhat%20you%20expected%3A%0D%0A%0D%0ABrowser%20and%20device%20%28optional%29%3A%0D%0A%0D%0APlease%20don%27t%20include%20passwords%2C%20tokens%2C%20keys%20or%20private%20files.">🐞 Report a bug</a>
+      <a class="button" id="mail-tool" href="mailto:feedback.theoffgridtoolbox@gmail.com?subject=Tool%20request%3A%20&amp;body=What%20tool%20would%20you%20like%3F%0D%0A%0D%0AWhat%20would%20you%20use%20it%20for%3F%0D%0A%0D%0APlease%20don%27t%20include%20passwords%2C%20tokens%2C%20keys%20or%20private%20files.">💡 Suggest a tool</a>
+      <a class="button" id="mail-general" href="mailto:feedback.theoffgridtoolbox@gmail.com?subject=Feedback%3A%20The%20Offgrid%20Toolbox&amp;body=%0D%0A%0D%0APlease%20don%27t%20include%20passwords%2C%20tokens%2C%20keys%20or%20private%20files.">✉️ General feedback</a>
+    </div>
+    <p class="hint">If the links don't open an email app, write to <strong class="mono">feedback.theoffgridtoolbox@gmail.com</strong>.</p>
+  </div>
+
+  <div class="panel">
+    <h2>🐙 GitHub</h2>
+    <p>If you have a GitHub account, open an issue. It's public, so others can follow it and add their votes.</p>
+    <div class="row">
+      <a class="button" href="https://github.com/shaileshdwivedi0603/private-toolbox/issues/new?template=bug_report.md" rel="noopener">🐞 Bug report</a>
+      <a class="button" href="https://github.com/shaileshdwivedi0603/private-toolbox/issues/new?template=tool_request.md" rel="noopener">💡 Tool request</a>
+      <a class="button" href="https://github.com/shaileshdwivedi0603/private-toolbox/issues" rel="noopener">See open issues</a>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>⚠️ Please don't send secrets</h2>
+    <p>The tools keep everything on your device, but an email or a GitHub issue is an ordinary message. <strong>Don't include passwords, tokens, API keys, private files, or anything you pasted into a tool.</strong> Describe the problem instead, or use made-up sample data that shows it.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Browser details for a bug report (optional)</h2>
+    <p>Bugs are easier to fix when I know the browser. This is <strong>exactly</strong> what the button copies, nothing else:</p>
+    <pre class="out" id="details"></pre>
+    <div class="row" id="details-actions"></div>
+  </div>
+</main>
+</div>
+<aside class="slot-banner" id="slot-banner" aria-label="Support"></aside>
+<div id="site-footer"></div>
+</body>
+</html>
