@@ -72,13 +72,39 @@ for (const path of ["../", "../privacy/", ...TOOLS.map((t) => `../tools/${t.slug
 }
 
 // ---------- tools in use ----------
-test("home: search filters the catalogue", async () => {
+test("home: catalogue, tool count, popular row, search and category chips", async () => {
+  localStorage.removeItem("recentTools");
   const p = await open("../");
-  if (p.doc.querySelectorAll(".card").length !== TOOLS.length) throw new Error("not every tool is listed");
+  const catalog = () => p.doc.querySelectorAll("#catalog .card").length;
+  if (catalog() !== TOOLS.length) throw new Error("not every tool is listed");
+  if (text(p, "#tool-count") !== String(TOOLS.length)) throw new Error("wrong tool count");
+  if (p.$("#popular").hidden || p.doc.querySelectorAll("#popular-cards .card").length !== 6) throw new Error("popular row");
+  if (!p.$("#recent").hidden) throw new Error("recent should be hidden with no history");
+
   type(p, "#search", "cron");
-  if (p.doc.querySelectorAll(".card").length !== 1) throw new Error("search for cron should show 1 tool");
+  if (catalog() !== 1 || !p.$("#popular").hidden) throw new Error("search for cron should show 1 tool and hide popular");
   type(p, "#search", "zzz");
   if (!text(p, "#catalog").includes("No tool matches")) throw new Error("no empty-state message");
+  type(p, "#search", "");
+
+  p.$('#chips [data-category="files"]').click();
+  if (catalog() !== 3 || !p.$("#popular").hidden) throw new Error("PDF & images chip should show 3 tools");
+  type(p, "#search", "pdf");
+  if (catalog() !== 1) throw new Error("chip and search should combine");
+  close(p);
+});
+
+test("home: recently used tools, remembered locally and clearable", async () => {
+  localStorage.removeItem("recentTools");
+  close(await open("../tools/qr/"));
+  close(await open("../tools/cron/"));
+  const p = await open("../");
+  const names = [...p.doc.querySelectorAll("#recent-cards strong")].map((s) => s.textContent);
+  if (p.$("#recent").hidden || names.join("|") !== "Cron Generator & Explainer|QR Code Generator") {
+    throw new Error(`recent shows ${JSON.stringify(names)}`);
+  }
+  p.$("#clear-recent").click();
+  if (!p.$("#recent").hidden || localStorage.getItem("recentTools")) throw new Error("clear didn't work");
   close(p);
 });
 

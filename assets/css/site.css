@@ -184,6 +184,39 @@ td.mono, td .mono { font-family: var(--mono); word-break: break-all; }
 }
 .card:hover { border-color: var(--accent); }
 .card strong { display: block; margin-bottom: .2rem; }
+.card .card-icon { display: block; font-size: 1.4rem; line-height: 1; margin-bottom: .45rem; color: var(--text); }
+#popular, #recent { margin-bottom: .5rem; }
+.cards.compact { grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: .6rem; }
+.card.shortcut { display: flex; align-items: center; gap: .6rem; padding: .65rem .8rem; }
+.card.shortcut .card-icon { margin: 0; font-size: 1.25rem; }
+.card.shortcut strong { margin: 0; font-size: .92rem; line-height: 1.3; }
+.section-head { margin-top: 1.5rem; margin-bottom: .5rem; }
+
+/* privacy guarantees under the headline */
+.proof { list-style: none; padding: 0; margin: .8rem 0 0; display: flex; flex-wrap: wrap; gap: .4rem .5rem; }
+.proof li {
+  font-size: .85rem; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 999px; padding: .2rem .7rem;
+}
+.proof a { text-decoration: none; }
+/* On phones, search comes before the guarantees so it's on the first screen */
+@media (max-width: 560px) {
+  .hero { display: flex; flex-direction: column; }
+  .hero .proof { order: 1; margin-top: 1rem; }
+  .proof li { font-size: .8rem; }
+}
+
+/* category filter */
+.chips { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .3rem; }
+.chip {
+  font-weight: 500; border-radius: 999px; padding: .3rem .8rem; font-size: .9rem;
+}
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.chip-count { font-size: .78rem; opacity: .75; }
+kbd {
+  font-family: var(--mono); font-size: .78rem; border: 1px solid var(--border); border-bottom-width: 2px;
+  border-radius: 4px; padding: 0 .3rem; background: var(--surface);
+}
 .card span { color: var(--muted); font-size: .88rem; }
 .empty { color: var(--muted); }
 

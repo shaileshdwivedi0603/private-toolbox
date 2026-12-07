@@ -18,13 +18,35 @@
 <main id="main">
   <section class="hero">
     <h1>Private Toolbox</h1>
-    <p class="lede">Free developer and everyday tools that run entirely in your browser. Nothing you paste or open is uploaded, stored or tracked, and there's no sign-up.</p>
+    <p class="lede"><span id="tool-count">13</span> free developer and everyday tools that run entirely in your browser. Nothing you paste or open is uploaded, stored or tracked, and there's no sign-up.</p>
+    <ul class="proof" aria-label="Privacy guarantees">
+      <li>🔒 0 uploads, enforced by your browser</li>
+      <li>📴 Keeps working offline once loaded</li>
+      <li>🔓 Open source (MIT)</li>
+      <li>🚫 No ads, tracking or sign-up</li>
+      <li><a href="privacy/">How this works →</a></li>
+    </ul>
     <div class="search">
       <label for="search" class="hint">Find a tool (press <kbd>/</kbd> or <kbd>Ctrl</kbd>+<kbd>K</kbd>)</label>
       <input type="search" id="search" placeholder="json, cron, pdf, jwt…" autocomplete="off">
     </div>
+    <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
   </section>
   <noscript><p>These tools need JavaScript, which runs only on your device.</p></noscript>
+
+  <section id="recent" hidden>
+    <div class="row section-head">
+      <h2>Recently used</h2>
+      <button type="button" class="copy" id="clear-recent">Clear</button>
+    </div>
+    <div class="cards compact" id="recent-cards"></div>
+  </section>
+
+  <section id="popular">
+    <h2>Popular tools</h2>
+    <div class="cards compact" id="popular-cards"></div>
+  </section>
+
   <div id="catalog"></div>
 </main>
 </div>

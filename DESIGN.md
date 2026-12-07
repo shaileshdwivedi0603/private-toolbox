@@ -45,7 +45,7 @@ Every page carries the same policy, in a `<meta>` tag (checked by `scripts/check
 
 Other rules:
 - The DOM is built from text nodes only (no `innerHTML`), so pasted text is never treated as HTML. `check_site.py` rejects `innerHTML`, `eval(`, `fetch(` and other network APIs in our own code.
-- Only the light/dark theme choice is stored, in the visitor's own `localStorage`. No cookies, analytics or third-party requests.
+- Only two things are stored, both in the visitor's own `localStorage`: the light/dark theme choice and the slugs of up to 6 recently used tools (`assets/js/recent.js`). Nothing a person types or opens is stored. No cookies, analytics or third-party requests.
 - The hosting will add headers that can't go in a `<meta>` tag: `frame-ancestors 'none'`, HSTS, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` and a restrictive `Permissions-Policy`. `scripts/serve.py` sends the same set locally.
 
 ## 4. Testing

@@ -3,9 +3,11 @@
 // so links work on any host and under any folder.
 import { SITE, TOOLS, CATEGORIES } from "./registry.js";
 import { el } from "./ui.js";
+import { addRecent } from "./recent.js";
 
 const root = document.body.dataset.root || "./";
 const currentSlug = document.body.dataset.tool || "";
+if (TOOLS.some((t) => t.slug === currentSlug)) addRecent(currentSlug);
 
 function header() {
   const toggle = el("button", { type: "button", class: "theme-toggle", "aria-label": "Switch light or dark theme" }, "◐");
@@ -54,7 +56,7 @@ function railSlots() {
       el("p", {}, el("a", { href: `${root}privacy/` }, "Read how it works"))),
     el("div", { class: "slot" },
       el("h3", {}, tool ? `More ${CATEGORIES.find((c) => c[0] === tool.category)[1]} tools` : "Tools"),
-      el("ul", {}, ...related.map((t) => el("li", {}, el("a", { href: `${root}tools/${t.slug}/` }, t.name))))),
+      el("ul", {}, ...related.map((t) => el("li", {}, el("a", { href: `${root}tools/${t.slug}/` }, `${t.icon} ${t.name}`))))),
   ];
 }
 
