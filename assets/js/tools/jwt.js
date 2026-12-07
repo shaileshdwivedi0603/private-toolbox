@@ -1,4 +1,4 @@
-import { $, el, setStatus, kvTable, copyButton } from "../ui.js";
+import { $, el, setStatus, kvTable, copyButton, takeHandoff } from "../ui.js";
 import { decodeJwt } from "../lib/jwt.js";
 import { relative } from "../lib/time.js";
 
@@ -46,3 +46,6 @@ function update() {
 }
 
 $("#token").addEventListener("input", update);
+
+const handoff = takeHandoff("jwt"); // from "Paste anything" on the home page
+if (handoff) { $("#token").value = handoff.text; update(); }

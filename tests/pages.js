@@ -58,6 +58,13 @@ function drop(page, selector, files) {
 
 const text = (page, selector) => page.$(selector).textContent;
 
+// The header's live counter must still read "0 sent · 0 blocked" after real use
+async function expectNoNetwork(page) {
+  await sleep(100); // let the PerformanceObserver deliver any pending entries
+  const meter = text(page, ".privacy-badge");
+  if (!meter.includes("0 sent · 0 blocked")) throw new Error(`network counter shows "${meter}"`);
+}
+
 // ---------- every page loads cleanly ----------
 for (const path of ["../", "../privacy/", ...TOOLS.map((t) => `../tools/${t.slug}/`)]) {
   test(`page loads cleanly: ${path.replace("../", "/")}`, async () => {
@@ -119,6 +126,7 @@ test("json: format with sorted keys, convert to YAML, report errors", async () =
   type(p, "#input", '{\n  "a": 1,\n}');
   p.$("#format").click();
   if (!/Invalid JSON.*line 3/.test(text(p, "#status"))) throw new Error(`error was: ${text(p, "#status")}`);
+  await expectNoNetwork(p);
   close(p);
 });
 
@@ -188,6 +196,7 @@ test("hash: SHA-256 of text, and checksum verification", async () => {
   await waitFor(() => text(p, "#hashes").includes(sha256), "the SHA-256 hash");
   type(p, "#expected", sha256.toUpperCase());
   if (!text(p, "#verify").includes("Matches the SHA-256")) throw new Error(text(p, "#verify"));
+  await expectNoNetwork(p);
   close(p);
 });
 
@@ -222,6 +231,7 @@ test("qr: draws a code and saves PNG and SVG", async () => {
   await waitFor(() => p.win.__downloads.length === 2, "two downloads");
   const svg = await p.win.__downloads.find((d) => d.name === "qr-code.svg").blob.text();
   if (!svg.startsWith("<svg")) throw new Error("bad SVG");
+  await expectNoNetwork(p);
   close(p);
 });
 
@@ -255,6 +265,7 @@ test("pdf: merge two files, then extract and split pages", async () => {
   const counts = [await pageCount(p.win, p.win.__downloads[2].blob), await pageCount(p.win, p.win.__downloads[3].blob)];
   if (JSON.stringify(counts) !== "[2,1]") throw new Error(`split gave ${counts}`);
   if (p.win.__downloads[3].name !== "merged-p5.pdf") throw new Error(p.win.__downloads[3].name);
+  await expectNoNetwork(p);
   close(p);
 });
 
@@ -272,5 +283,34 @@ test("image: converts and resizes a PNG to JPEG", async () => {
   p.$("#save").click();
   await waitFor(() => p.win.__downloads.length === 1, "the download");
   if (p.win.__downloads[0].name !== "photo.jpg" || p.win.__downloads[0].blob.type !== "image/jpeg") throw new Error("wrong output");
+  await expectNoNetwork(p);
   close(p);
+});
+
+test("paste anything: a pasted JWT opens in the JWT Decoder, and the hand-off is deleted", async () => {
+  const p = await open("../");
+  type(p, "#paste", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjMiLCJuYW1lIjoiQWRhIiwiaWF0IjoxNzAwMDAwMDAwLCJleHAiOjE3MDAwMDM2MDB9.sig");
+  await waitFor(() => p.$("#paste-result button.primary"), "a suggestion");
+  if (!text(p, "#paste-result").includes("JSON Web Token")) throw new Error(text(p, "#paste-result"));
+  p.$("#paste-result button.primary").click();
+  // the iframe navigates to the tool; read its new document
+  await waitFor(() => p.frame.contentWindow.location.pathname.endsWith("/tools/jwt/") &&
+    p.frame.contentDocument.querySelector("#result")?.textContent.includes('"name": "Ada"'), "the decoded token");
+  if (p.frame.contentWindow.sessionStorage.getItem("handoff") !== null) throw new Error("hand-off was not deleted");
+  const win = p.frame.contentWindow;
+  if (win.__cspViolations.length || win.__errors.length) throw new Error([...win.__cspViolations, ...win.__errors].join("; "));
+  p.frame.remove();
+});
+
+test("offline: the service worker saves the site's pages and libraries", async () => {
+  close(await open("../"));
+  const reg = await navigator.serviceWorker.getRegistration("../");
+  if (!reg) throw new Error("no service worker registered");
+  await waitFor(() => reg.active, "the service worker to activate", 15000);
+  const name = (await caches.keys()).find((k) => k.startsWith("toolbox-"));
+  if (!name) throw new Error("no offline copy");
+  const cache = await caches.open(name);
+  for (const path of ["../", "../tools/pdf/", "../assets/vendor/pdf-lib.min.js", "../assets/js/lib/cron.js", "../manifest.webmanifest"]) {
+    if (!(await cache.match(new URL(path, location.href)))) throw new Error(`offline copy is missing ${path}`);
+  }
 });

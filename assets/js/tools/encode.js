@@ -1,4 +1,4 @@
-import { $, setStatus, copyButton } from "../ui.js";
+import { $, setStatus, copyButton, takeHandoff } from "../ui.js";
 import { encodeBase64, encodeBase64Url, decodeBase64, encodeUrl, decodeUrl, encodeHtml, decodeHtml } from "../lib/encode.js";
 
 const CODECS = {
@@ -31,3 +31,10 @@ $("#encode").addEventListener("click", () => run("encode"));
 $("#decode").addEventListener("click", () => run("decode"));
 $("#swap").addEventListener("click", () => { $("#input").value = $("#output").value; $("#output").value = ""; });
 $("#actions").append(copyButton(() => $("#output").value));
+
+const handoff = takeHandoff("encode"); // from "Paste anything" on the home page
+if (handoff) {
+  document.querySelector(`#modes [data-mode="${handoff.options.mode || "base64"}"]`)?.click();
+  $("#input").value = handoff.text.trim();
+  run(handoff.options.action === "decode" ? "decode" : "encode");
+}

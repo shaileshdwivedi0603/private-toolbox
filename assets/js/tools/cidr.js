@@ -1,4 +1,4 @@
-import { $, setStatus, kvTable } from "../ui.js";
+import { $, setStatus, kvTable, takeHandoff } from "../ui.js";
 import { parseCidr, intToIp, toBinary, contains } from "../lib/cidr.js";
 
 function update() {
@@ -38,4 +38,6 @@ function check() {
 
 $("#input").addEventListener("input", update);
 $("#check-ip").addEventListener("input", check);
+const handoff = takeHandoff("cidr"); // from "Paste anything" on the home page
+if (handoff) $("#input").value = handoff.text.trim();
 update();

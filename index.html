@@ -3,8 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; worker-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; worker-src 'self' blob:; manifest-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1f6feb">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABKUlEQVR42mNkwALk81//Z6ABeDhRlBFdjJEeFuNzCBO9LUe3i4nelqM7golhgAHjQPgeGQx4CIw6YNQBLMQoOlonxCAtBHHr338MDC8+/GM4fOsXQ8/WbwxvPv9j2FAowGAgj9sohYI31AsBZiYGBmkhJoYICw6GGUm8DIyMdAgBGMia/5lh37VfDIl2HAzlvtwMJoqsDHLCzAwB/R/gah5MEGFgYGBg8Ov9wHDp8R/qp4Efv/8zrDjxA86XFGCibyLkYGVkiLDkgPMfvf1LvyiYlsiLwl976ifDs/f/6OcABgYGhl9//jM8ePOPYdWJHwwLDn2nTzZEToTbLv4cLQlH2wOjDhh1AHUdgK27RC/wcKIo4+CIgoEIBZidTPh6rvTonDIOdPccAKVEY7X4KNj8AAAAAElFTkSuQmCC" type="image/png" sizes="32x32">
 <title>Private Toolbox · Free tools that run in your browser</title>
 <meta name="description" content="Free developer and everyday tools (JSON, cron, JWT, PDF, images and more) that run entirely in your browser. No uploads, no tracking, no sign-up.">
 <link rel="stylesheet" href="assets/css/site.css">
@@ -33,6 +36,12 @@
     <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
   </section>
   <noscript><p>These tools need JavaScript, which runs only on your device.</p></noscript>
+
+  <section class="panel paste">
+    <label for="paste">✨ Paste anything</label>
+    <textarea id="paste" spellcheck="false" placeholder="A JWT, JSON or YAML, a cron expression, a timestamp, Base64, an IP or CIDR block, a hash, a link…"></textarea>
+    <div class="row" id="paste-result" aria-live="polite"></div>
+  </section>
 
   <section id="recent" hidden>
     <div class="row section-head">

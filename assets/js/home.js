@@ -2,7 +2,8 @@
 // catalogue with instant search.
 import { TOOLS, CATEGORIES, POPULAR } from "./registry.js";
 import { getRecent, clearRecent } from "./recent.js";
-import { $, el } from "./ui.js";
+import { detect } from "./lib/detect.js";
+import { $, el, handOff, debounce } from "./ui.js";
 
 const bySlug = Object.fromEntries(TOOLS.map((t) => [t.slug, t]));
 const search = $("#search");
@@ -62,5 +63,27 @@ search.addEventListener("keydown", (e) => {
   if (e.key === "Enter") $("#catalog .card")?.click();
 });
 $("#clear-recent").addEventListener("click", () => { clearRecent(); render(); });
+
+// "Paste anything": suggest the right tool for whatever was pasted
+function suggest() {
+  const text = $("#paste").value;
+  const result = $("#paste-result");
+  if (!text.trim()) { result.replaceChildren(); return; }
+  const found = detect(text);
+  if (!found.length) {
+    result.replaceChildren(el("span", { class: "hint" }, "Not sure what this is. Try the search above, or the Text Diff and Encoder tools."));
+    return;
+  }
+  result.replaceChildren(el("span", {}, `Looks like ${found[0].label}:`), ...found.map((f, i) => {
+    const t = bySlug[f.slug];
+    const button = el("button", { type: "button", class: i === 0 ? "primary" : "" }, `${t.icon} Open in ${t.name} →`);
+    button.addEventListener("click", () => {
+      handOff(f.slug, text, f.options);
+      location.href = `tools/${f.slug}/`;
+    });
+    return button;
+  }));
+}
+$("#paste").addEventListener("input", debounce(suggest, 120));
 render();
 if (location.hash === "#search") search.focus();

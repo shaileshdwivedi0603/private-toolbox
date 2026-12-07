@@ -3,8 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; worker-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; worker-src 'self' blob:; manifest-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1f6feb">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABKUlEQVR42mNkwALk81//Z6ABeDhRlBFdjJEeFuNzCBO9LUe3i4nelqM7golhgAHjQPgeGQx4CIw6YNQBLMQoOlonxCAtBHHr338MDC8+/GM4fOsXQ8/WbwxvPv9j2FAowGAgj9sohYI31AsBZiYGBmkhJoYICw6GGUm8DIyMdAgBGMia/5lh37VfDIl2HAzlvtwMJoqsDHLCzAwB/R/gah5MEGFgYGBg8Ov9wHDp8R/qp4Efv/8zrDjxA86XFGCibyLkYGVkiLDkgPMfvf1LvyiYlsiLwl976ifDs/f/6OcABgYGhl9//jM8ePOPYdWJHwwLDn2nTzZEToTbLv4cLQlH2wOjDhh1AHUdgK27RC/wcKIo4+CIgoEIBZidTPh6rvTonDIOdPccAKVEY7X4KNj8AAAAAElFTkSuQmCC" type="image/png" sizes="32x32">
 <title>Privacy · Private Toolbox</title>
 <meta name="description" content="How Private Toolbox keeps your data on your device, and how you can check it yourself.">
 <link rel="stylesheet" href="../assets/css/site.css">
@@ -24,6 +27,8 @@
       <li><strong>Your text and files never leave your device.</strong> Every tool runs as JavaScript in this browser tab. Closing the tab discards everything.</li>
       <li><strong>No accounts, no cookies, no analytics, no ads.</strong> The site doesn't use any tracking or third-party scripts.</li>
       <li><strong>The only things saved</strong> are your light/dark theme choice and the names of the tools you used recently (for the home page's "Recently used" list), in your own browser's local storage. Nothing you type or open is ever saved, and "Clear" on the home page removes the list.</li>
+      <li><strong>"Paste anything"</strong> on the home page passes your text to the tool you pick through this tab's temporary session storage. The tool deletes it the moment it opens. It never leaves your browser and never appears in the address bar or your history.</li>
+      <li><strong>Offline copy:</strong> so the tools work offline and can be installed as an app, your browser keeps a copy of this site's own pages and code (under 1 MB). It contains only the site's files, never anything you enter.</li>
       <li>Like any website, the hosting service sees standard request details (such as your IP address) when your browser downloads the pages. It never sees what you do with the tools.</li>
     </ul>
   </div>
@@ -38,12 +43,19 @@ default-src 'none'     anything not listed above is blocked</pre>
     <p>Even if a tool had a bug, the browser would refuse to upload your data, because the page has no permission to make network requests at all.</p>
   </div>
 
-  <div class="panel">
+  <div class="panel" id="verify">
     <h2>Check it yourself</h2>
+    <p><strong>The counter at the top of every page</strong> (🔒 0 sent · 0 blocked) is live. It comes from your browser's own record of the page's network activity:</p>
+    <ul>
+      <li><strong>sent</strong>: every network request the page has made since it finished loading. While you use a tool, it stays at 0.</li>
+      <li><strong>blocked</strong>: requests the security policy stopped. It stays at 0 too, because the code never tries.</li>
+    </ul>
+    <p>One honest exception: if the Regex Tester has to stop a runaway pattern, it reloads its own helper script from this site, and the counter shows that request. Hover over the counter to see exactly what was requested.</p>
+    <p>To check with your browser's own tools:</p>
     <ol>
       <li>Open a tool, then your browser's developer tools (F12) and the <strong>Network</strong> tab.</li>
       <li>Use the tool: paste text, open a PDF, generate a QR code.</li>
-      <li>You'll see no requests leaving the page. You can even disconnect from the internet after the page has loaded: the tools keep working.</li>
+      <li>You'll see no requests leaving the page. You can even disconnect from the internet: the tools keep working, and once you've installed the site as an app (your browser's "Install" option), it works with no connection at all.</li>
     </ol>
     <p>The libraries used (pdf-lib, js-yaml and qrcode-generator, all MIT-licensed) are served from this site, not from a third-party CDN.</p>
     <p>All of the site's code is public, so you can read exactly what runs: <a href="https://github.com/shaileshdwivedi0603/private-toolbox" rel="noopener">github.com/shaileshdwivedi0603/private-toolbox</a>.</p>

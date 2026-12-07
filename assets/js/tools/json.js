@@ -1,4 +1,4 @@
-import { $, setStatus, copyButton, download, el } from "../ui.js";
+import { $, setStatus, copyButton, download, el, takeHandoff } from "../ui.js";
 
 const input = $("#input"), output = $("#output"), status = $("#status");
 const yaml = window.jsyaml; // loaded from assets/vendor/js-yaml.min.js
@@ -89,3 +89,10 @@ $("#output-actions").append(
 input.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("#format").click();
 });
+
+// Text pasted on the home page ("Paste anything")
+const handoff = takeHandoff("json");
+if (handoff) {
+  input.value = handoff.text;
+  $(handoff.options.action === "to-json" ? "#to-json" : "#format").click();
+}

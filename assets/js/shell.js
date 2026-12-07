@@ -4,6 +4,7 @@
 import { SITE, TOOLS, CATEGORIES } from "./registry.js";
 import { el } from "./ui.js";
 import { addRecent } from "./recent.js";
+import { networkMeter } from "./netmeter.js";
 
 const root = document.body.dataset.root || "./";
 const currentSlug = document.body.dataset.tool || "";
@@ -22,7 +23,7 @@ function header() {
     el("div", { class: "inner" },
       el("a", { class: "brand", href: root }, el("span", { class: "brand-mark", "aria-hidden": "true" }, "PT"), SITE.name),
       el("nav", { class: "header-nav", "aria-label": "Site" },
-        el("span", { class: "privacy-badge", title: "Your data never leaves this device" }, "🔒 Runs locally"),
+        networkMeter(`${root}privacy/#verify`),
         el("a", { href: root }, "All tools"),
         el("a", { href: `${root}privacy/` }, "Privacy"),
         toggle)));
@@ -73,6 +74,12 @@ const rail = document.getElementById("rail");
 if (rail) {
   rail.append(...railSlots());
   rail.closest(".layout")?.classList.add("has-rail");
+}
+
+// Offline support and "Install app": the service worker keeps a copy of the
+// site's own files in this browser (never anything typed or opened)
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register(`${root}sw.js`).catch(() => { /* the site still works online */ });
 }
 
 // Ctrl/Cmd+K or "/" jumps to the tool search on the home page

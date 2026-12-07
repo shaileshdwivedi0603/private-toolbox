@@ -7,6 +7,7 @@ import { encodeBase64, decodeBase64, encodeBase64Url, encodeUrl, decodeUrl, enco
 import { decodeJwt } from "../assets/js/lib/jwt.js";
 import { parseTimestamp, inZone } from "../assets/js/lib/time.js";
 import { parsePageRanges } from "../assets/js/lib/pages.js";
+import { detect } from "../assets/js/lib/detect.js";
 
 export const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
@@ -190,6 +191,31 @@ test("jwt: errors", () => {
   throws(() => decodeJwt("abc"), /3 parts/);
   throws(() => decodeJwt("a.b.c.d.e"), /encrypted/);
   throws(() => decodeJwt("e30.bm90IGpzb24.x"), /payload decodes, but isn't valid JSON/);
+});
+
+// ---------- "Paste anything" detection ----------
+test("detect: recognises each kind of pasted value", () => {
+  const first = (text) => { const f = detect(text)[0]; return f ? [f.slug, f.options] : null; };
+  eq(first(TOKEN), ["jwt", {}]);
+  eq(first(`Bearer ${TOKEN}`), ["jwt", {}]);
+  eq(first('{"a": [1, 2]}'), ["json", { action: "format" }]);
+  eq(first("name: web\nreplicas: 3"), ["json", { action: "to-json" }]);
+  eq(first("*/5 * * * *"), ["cron", {}]);
+  eq(first("@daily"), ["cron", {}]);
+  eq(first("10.0.0.0/8"), ["cidr", {}]);
+  eq(first("1700000000"), ["timestamp", {}]);
+  eq(first("2026-12-07T14:30:00Z"), ["timestamp", {}]);
+  eq(first("99.95%"), ["slo", {}]);
+  eq(first("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"), ["hash", { verify: true }]);
+  eq(first("https://example.com/a?b=1"), ["qr", {}]);
+  eq(first("aGVsbG8gd29ybGQ="), ["encode", { mode: "base64", action: "decode" }]);
+  eq(first("a%20b%26c"), ["encode", { mode: "url", action: "decode" }]);
+});
+test("detect: no guess for ordinary text, invalid JSON or empty input", () => {
+  eq(detect("hello there, how are you?"), []);
+  eq(detect("{not json"), []);
+  eq(detect("   "), []);
+  eq(detect("60 * * * *").some((f) => f.slug === "cron"), false); // minute 60 is invalid
 });
 
 // ---------- PDF page ranges ----------

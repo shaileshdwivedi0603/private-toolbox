@@ -13,6 +13,13 @@ By Shailesh Dwivedi · Design and roadmap: [DESIGN.md](DESIGN.md)
 | Encoding & security | JWT decoder · Base64 / URL / HTML encoder · SHA hash generator & checksum verifier |
 | PDF & images | PDF merge & split · Image compressor & converter · QR code generator |
 
+## What makes it different
+
+- **A live network counter** on every page (🔒 0 sent · 0 blocked), read from the browser's own record of the page's requests, so visitors can watch it stay at zero while they work.
+- **Paste anything** on the home page: paste a JWT, JSON or YAML, a cron expression, a timestamp, Base64, an IP or CIDR block, a hash or a link, and it opens the right tool.
+- **Works offline and installs as an app**: a service worker keeps a copy of the site's own files (under 1 MB). It never stores anything a person enters.
+- **No save or share links by design**, which is how other formatter sites leaked users' secrets.
+
 ## Run it locally
 
 Needs Python 3 (for the preview server only; the site itself is plain HTML, CSS and JavaScript with no build step).
@@ -25,11 +32,15 @@ python scripts/serve.py          # http://127.0.0.1:8090/
 
 ```
 python scripts/check_site.py     # static checks: same strict policy on every page, no inline code,
-                                 # no third-party URLs, no network APIs, registry matches the files
-python scripts/run_tests.py      # 54 browser tests in headless Edge/Chrome
+                                 # no third-party URLs, no network APIs, registry matches the files,
+                                 # offline file list up to date
+python scripts/run_tests.py      # 59 browser tests in headless Edge/Chrome, plus the network
+                                 # counter on real top-level pages
 ```
 
-`run_tests.py` runs the unit tests for the logic (cron, CIDR, diff, SLO, JWT, encoding, timestamps, page ranges) and then opens every page and uses each tool: it really merges and splits PDFs, converts an image, generates QR downloads, and checks that a runaway regex is stopped. Every page must load with **zero CSP violations and zero errors**.
+`run_tests.py` runs the unit tests for the logic (cron, CIDR, diff, SLO, JWT, encoding, timestamps, page ranges, paste detection) and then opens every page and uses each tool: it really merges and splits PDFs, converts an image, generates QR downloads, hands pasted text to a tool, checks the offline copy, and checks that a runaway regex is stopped. Every page must load with **zero CSP violations and zero errors**, and the network counter must still read **0 sent · 0 blocked** after real use.
+
+After changing any page or asset, run `python scripts/update_sw.py` to refresh the offline file list (`check_site.py` reminds you). `python scripts/make_icons.py [LETTERS]` redraws and embeds the app icons, for example after a rename.
 
 `tests/mobile.html` shows pages side by side at phone width (375 px).
 
@@ -42,8 +53,13 @@ tools/<slug>/index.html    one page per tool
 assets/css/site.css        the only stylesheet (light and dark themes)
 assets/js/registry.js      site name and the list of tools
 assets/js/shell.js         shared header, footer and the reserved ad/support slots
-assets/js/ui.js            small DOM helpers
-assets/js/lib/             pure logic, unit-tested (cron, cidr, diff, slo, jwt, encode, time, pages)
+assets/js/netmeter.js      the live network counter in the header
+assets/js/recent.js        "Recently used" tool names (this browser only)
+assets/js/ui.js            small DOM helpers, including the "Paste anything" hand-off
+assets/js/lib/             pure logic, unit-tested (cron, cidr, diff, slo, jwt, encode, time, pages, detect)
+assets/icons/              app icons (embedded into the pages and manifest by make_icons.py)
+manifest.webmanifest       app manifest, for "Install"
+sw.js                      service worker: the offline copy of the site's own files
 assets/js/tools/           one script per tool
 assets/js/workers/         regex worker (keeps a slow pattern from freezing the page)
 assets/vendor/             pdf-lib, js-yaml, qrcode-generator (MIT), served from this site

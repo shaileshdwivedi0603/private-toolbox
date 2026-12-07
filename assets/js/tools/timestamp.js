@@ -1,4 +1,4 @@
-import { $, el, setStatus, kvTable, copyButton } from "../ui.js";
+import { $, el, setStatus, kvTable, copyButton, takeHandoff } from "../ui.js";
 import { parseTimestamp, relative, inZone } from "../lib/time.js";
 
 const local = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -61,5 +61,6 @@ $("#now").addEventListener("click", () => { $("#input").value = String(Math.floo
 const tick = () => { $("#clock").textContent = String(Math.floor(Date.now() / 1000)); };
 tick();
 setInterval(tick, 1000);
-$("#input").value = String(Math.floor(Date.now() / 1000));
+const handoff = takeHandoff("timestamp"); // from "Paste anything" on the home page
+$("#input").value = handoff ? handoff.text.trim() : String(Math.floor(Date.now() / 1000));
 update();

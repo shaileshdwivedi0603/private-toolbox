@@ -1,4 +1,4 @@
-import { $, el, setStatus, kvTable } from "../ui.js";
+import { $, el, setStatus, kvTable, takeHandoff } from "../ui.js";
 import { PERIODS, allowedDowntime, errorBudget, formatDuration, parseDuration, checkTarget } from "../lib/slo.js";
 
 for (const t of ["99", "99.5", "99.9", "99.95", "99.99", "99.999"]) {
@@ -44,4 +44,6 @@ function update() {
 
 for (const id of ["#target", "#used"]) $(id).addEventListener("input", update);
 $("#window").addEventListener("change", update);
+const handoff = takeHandoff("slo"); // from "Paste anything" on the home page
+if (handoff) $("#target").value = handoff.text.replace("%", "").trim();
 update();

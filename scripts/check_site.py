@@ -14,7 +14,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; "
-       "font-src 'self'; worker-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'")
+       "font-src 'self'; worker-src 'self' blob:; manifest-src 'self'; connect-src 'none'; form-action 'none'; "
+       "base-uri 'none'")
 # the only outside addresses a page may link to (not load from)
 ALLOWED_EXTERNAL_LINKS = ("https://d3grzrpp7aqb1x.cloudfront.net", "https://github.com/shaileshdwivedi0603/private-toolbox")
 
@@ -64,7 +65,7 @@ def main():
                 if tag == "a" and ref.startswith(ALLOWED_EXTERNAL_LINKS):
                     continue
                 problems.append(f"{rel}: external reference {ref}")
-            elif not ref.startswith(("#", "mailto:")):
+            elif not ref.startswith(("#", "mailto:", "data:")):
                 target = (path.parent / ref.split("#")[0]).resolve()
                 if target.is_dir():
                     target = target / "index.html"
@@ -88,6 +89,12 @@ def main():
         for api in ("fetch(", "XMLHttpRequest", "WebSocket", "sendBeacon", "EventSource", "innerHTML", "eval("):
             if api in text:
                 problems.append(f"{js.relative_to(ROOT).as_posix()}: uses {api}")
+
+    # The offline copy must list every current file, with a version that changes when they do
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import update_sw
+    if not update_sw.is_current():
+        problems.append("sw.js: offline file list or version is out of date (run python scripts/update_sw.py)")
 
     if problems:
         print("\n".join(problems))

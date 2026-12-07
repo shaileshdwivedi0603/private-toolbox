@@ -7,6 +7,7 @@ server when it finishes. Usage (from the project root):
 
 Exit code 0 when everything passes.
 """
+import re
 import shutil
 import subprocess
 import sys
@@ -36,13 +37,33 @@ def find_browser():
     sys.exit("No Edge or Chrome found for headless testing")
 
 
+def top_level_counters(browser, port):
+    """Opens pages as real top-level pages (unlike the iframe tests, where browsers
+    skip icon and manifest fetches) and reads the header's network counter."""
+    problems = []
+    with tempfile.TemporaryDirectory() as profile:
+        for path in ["/", "/privacy/", "/tools/pdf/"]:
+            dom = subprocess.run(
+                [browser, "--headless=new", "--disable-gpu", "--no-first-run", f"--user-data-dir={profile}",
+                 "--virtual-time-budget=6000", "--dump-dom", f"http://127.0.0.1:{port}{path}"],
+                capture_output=True, text=True, encoding="utf-8", timeout=120).stdout
+            badge = re.search(r'<a class="privacy-badge[^"]*"[^>]*>(.*?)</a>', dom, re.S)
+            shown = re.sub(r"<[^>]+>", "", badge.group(1)) if badge else "no counter"
+            status = "ok" if "0 sent · 0 blocked" in shown else "FAIL"
+            if status == "FAIL":
+                problems.append(path)
+            print(f"{status:<6}top-level network counter on {path}: {shown.strip()}")
+    return problems
+
+
 def main():
     server = make_server(0)  # any free port
     threading.Thread(target=server.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{server.server_port}/tests/index.html"
+    browser_path = find_browser()
     with tempfile.TemporaryDirectory() as profile:
         browser = subprocess.Popen(
-            [find_browser(), "--headless=new", "--disable-gpu", "--no-first-run",
+            [browser_path, "--headless=new", "--disable-gpu", "--no-first-run",
              "--no-default-browser-check", f"--user-data-dir={profile}", url],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
@@ -50,14 +71,16 @@ def main():
         finally:
             browser.terminate()
             browser.wait(30)
-    server.shutdown()
     if not finished:
+        server.shutdown()
         print(f"No results after {TIMEOUT} s")
         return 1
     verdict, text = server.results
     print(text)
-    print(f"\n{verdict}")
-    return 0 if verdict.startswith("PASS") else 1
+    counter_problems = top_level_counters(browser_path, server.server_port)
+    server.shutdown()
+    print(f"\n{verdict}" + (f", and the network counter was not 0 on {', '.join(counter_problems)}" if counter_problems else ""))
+    return 0 if verdict.startswith("PASS") and not counter_problems else 1
 
 
 if __name__ == "__main__":

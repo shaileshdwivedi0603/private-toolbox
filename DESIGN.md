@@ -27,7 +27,13 @@ flowchart LR
 - Shared parts (header, footer, ad/support slots, related tools) are drawn by `assets/js/shell.js` from `assets/js/registry.js`, so adding a tool is one registry entry.
 - Logic that can be wrong in subtle ways (cron, CIDR, diff, SLO maths, JWT, encodings, timestamps, page ranges) lives in `assets/js/lib/` as pure functions with unit tests.
 - Third-party libraries are copied into `assets/vendor/` with pinned versions and verified checksums, never loaded from a CDN.
-- Work that could freeze the page runs in a Web Worker with a time limit (the regex tester).
+- Work that could freeze the page runs in a Web Worker with a time limit (the regex tester). The worker is started once and reused, so normal use makes no network requests.
+
+### Visible privacy features
+
+- **Live network counter** (`assets/js/netmeter.js`): a `PerformanceObserver` on Resource Timing counts every request the page makes after its `load` event, and `securitypolicyviolation` events count what the policy blocked. It shows "0 sent · 0 blocked". To keep it at a true zero, nothing is fetched after load: the tab icon and the manifest's icons are embedded as `data:` URLs (`scripts/make_icons.py`), and the regex worker is reused. The one documented exception is restarting the regex worker after stopping a runaway pattern.
+- **Paste anything** (`assets/js/lib/detect.js`): recognises JWTs, JSON, YAML, cron, IPv4/CIDR, Unix timestamps and ISO dates, availability targets, SHA hashes, links, Base64 and URL-encoded text. The chosen tool receives the text through this tab's `sessionStorage` and deletes the entry as soon as it reads it, so the text never appears in a URL or the history.
+- **Offline and installable**: `manifest.webmanifest` and a service worker (`sw.js`). The worker caches only the site's own files (57 files, under 1 MB), network first so online visitors always get the latest version. `scripts/update_sw.py` writes its file list and a content-hash version; `check_site.py` fails if they're stale. Verified by loading the site, stopping the server completely, and opening a tool page, which still worked.
 
 ## 3. Security model
 
@@ -39,22 +45,25 @@ Every page carries the same policy, in a `<meta>` tag (checked by `scripts/check
 | `script-src` | `'self'` | Only our own files; no inline or third-party scripts |
 | `style-src` | `'self'` | No inline styles |
 | `img-src` | `'self' data: blob:` | Previews of local images and generated QR codes |
-| `worker-src` | `'self' blob:` | The regex worker |
+| `worker-src` | `'self' blob:` | The regex worker and the offline service worker |
+| `manifest-src` | `'self'` | The app manifest, for "Install" |
 | `form-action`, `base-uri` | `'none'` | No form posts; no base-URL hijacking |
 | `default-src` | `'none'` | Everything else is blocked |
 
 Other rules:
 - The DOM is built from text nodes only (no `innerHTML`), so pasted text is never treated as HTML. `check_site.py` rejects `innerHTML`, `eval(`, `fetch(` and other network APIs in our own code.
-- Only two things are stored, both in the visitor's own `localStorage`: the light/dark theme choice and the slugs of up to 6 recently used tools (`assets/js/recent.js`). Nothing a person types or opens is stored. No cookies, analytics or third-party requests.
+- Only two things are stored, both in the visitor's own `localStorage`: the light/dark theme choice and the slugs of up to 6 recently used tools (`assets/js/recent.js`). Nothing a person types or opens is stored. No cookies, analytics or third-party requests. The "Paste anything" hand-off uses `sessionStorage` for a moment and is deleted on arrival; the service worker caches only the site's own files.
+- The service worker (`sw.js`) is the only code that calls `fetch`, and only for the site's own files. It runs outside the pages, so the pages' `connect-src 'none'` still applies to everything a tool does.
 - The hosting will add headers that can't go in a `<meta>` tag: `frame-ancestors 'none'`, HSTS, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` and a restrictive `Permissions-Policy`. `scripts/serve.py` sends the same set locally.
 
 ## 4. Testing
 
 | Check | What it proves |
 |---|---|
-| `scripts/check_site.py` | Every page has exactly the site policy, no inline code, no third-party references, no broken links, no network APIs in our code; the registry matches the files |
-| `scripts/run_tests.py` → unit tests | The logic modules, including edge cases (Feb 29 and impossible cron schedules, /31 and /32 subnets, UTF-8 Base64, expired JWTs) |
-| `scripts/run_tests.py` → page tests | Every page loads with **zero CSP violations and zero errors**, and each tool works when used: PDFs are really merged and split, an image is converted, QR files are generated, a runaway regex is stopped |
+| `scripts/check_site.py` | Every page has exactly the site policy, no inline code, no third-party references, no broken links, no network APIs in our code; the registry matches the files; the offline file list is current |
+| `scripts/run_tests.py` → unit tests | The logic modules, including edge cases (Feb 29 and impossible cron schedules, /31 and /32 subnets, UTF-8 Base64, expired JWTs, what "Paste anything" must *not* match) |
+| `scripts/run_tests.py` → page tests | Every page loads with **zero CSP violations and zero errors**, and each tool works when used: PDFs are really merged and split, an image is converted, QR files are generated, pasted text reaches the right tool, the offline copy is complete, a runaway regex is stopped. The network counter must read 0 after real use. |
+| `scripts/run_tests.py` → top-level pages | The counter reads "0 sent · 0 blocked" on real top-level pages too (where browsers fetch icons and manifests, unlike in the iframe tests) |
 | `tests/mobile.html` | Layouts at phone width (375 px) |
 
 ## 5. Advertising and earning: phased plan

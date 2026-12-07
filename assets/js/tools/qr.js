@@ -1,4 +1,4 @@
-import { $, setStatus, download, debounce } from "../ui.js";
+import { $, setStatus, download, debounce, takeHandoff } from "../ui.js";
 
 const qrcode = window.qrcode; // loaded from assets/vendor/qrcode.js
 qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"]; // so accents and emoji encode correctly
@@ -56,4 +56,6 @@ $("#svg").addEventListener("click", () => {
 });
 $("#text").addEventListener("input", debounce(make, 120));
 for (const id of ["#ecc", "#scale"]) $(id).addEventListener("change", make);
+const handoff = takeHandoff("qr"); // from "Paste anything" on the home page
+if (handoff) $("#text").value = handoff.text.trim();
 make();

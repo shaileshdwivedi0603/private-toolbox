@@ -81,6 +81,31 @@ export function filePicker(zone, input, onFiles) {
   });
 }
 
+// "Paste anything" on the home page hands text to a tool through this tab's
+// sessionStorage (kept in this tab only, never sent anywhere). The tool takes
+// it on load and the entry is deleted immediately, whichever tool opens.
+const HANDOFF_KEY = "handoff";
+
+export function handOff(slug, text, options = {}) {
+  try {
+    sessionStorage.setItem(HANDOFF_KEY, JSON.stringify({ slug, text, options }));
+    return true;
+  } catch (e) {
+    return false; // storage blocked: the tool simply opens empty
+  }
+}
+
+export function takeHandoff(slug) {
+  try {
+    const raw = sessionStorage.getItem(HANDOFF_KEY);
+    sessionStorage.removeItem(HANDOFF_KEY);
+    const handoff = raw && JSON.parse(raw);
+    return handoff && handoff.slug === slug && typeof handoff.text === "string" ? handoff : null;
+  } catch (e) {
+    return null;
+  }
+}
+
 // A two-column table of [label, value] rows; values can be strings or nodes
 export function kvTable(rows) {
   return el("table", { class: "kv" },

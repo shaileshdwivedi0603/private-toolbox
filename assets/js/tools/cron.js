@@ -1,4 +1,4 @@
-import { $, el, setStatus, copyButton } from "../ui.js";
+import { $, el, setStatus, copyButton, takeHandoff } from "../ui.js";
 import { describeCron, nextRuns } from "../lib/cron.js";
 import { relative } from "../lib/time.js";
 
@@ -74,4 +74,6 @@ $("#tz-local").addEventListener("click", () => setZone(false));
 $("#tz-utc").addEventListener("click", () => setZone(true));
 expr.addEventListener("input", () => update());
 expr.after(el("div", { class: "row" }, copyButton(() => expr.value.trim(), "Copy expression")));
+const handoff = takeHandoff("cron"); // from "Paste anything" on the home page
+if (handoff) expr.value = handoff.text.trim();
 update();

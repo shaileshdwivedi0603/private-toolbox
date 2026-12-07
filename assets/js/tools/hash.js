@@ -1,4 +1,4 @@
-import { $, el, setStatus, copyButton, debounce, filePicker, formatBytes } from "../ui.js";
+import { $, el, setStatus, copyButton, debounce, filePicker, formatBytes, takeHandoff } from "../ui.js";
 
 const ALGORITHMS = ["SHA-1", "SHA-256", "SHA-384", "SHA-512"];
 let current = {}; // algorithm -> hex of the latest input
@@ -39,3 +39,10 @@ filePicker($("#drop"), $("#file"), async ([file]) => {
   hashBytes(await file.arrayBuffer(), `Hashes of ${file.name} (${formatBytes(file.size)})`);
 });
 $("#expected").addEventListener("input", verify);
+
+// A checksum pasted on the home page goes into "Verify"; then the user adds the file
+const handoff = takeHandoff("hash");
+if (handoff) {
+  $("#expected").value = handoff.text.trim();
+  setStatus($("#status"), "Checksum ready to verify: now drop the file (or type the text) it belongs to.", "ok");
+}

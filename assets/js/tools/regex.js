@@ -2,15 +2,37 @@ import { $, el, setStatus, debounce } from "../ui.js";
 
 const TIMEOUT_MS = 1500;
 const workerUrl = new URL("../workers/regex-worker.js", import.meta.url);
-let worker = null;
 let timer = null;
-// Start a worker as soon as the page loads, so the tool still works if the
-// connection drops later. Each search uses the spare and starts the next one.
-let spare = new Worker(workerUrl);
-function takeWorker() {
-  const w = spare;
-  spare = new Worker(workerUrl);
+let current = 0; // id of the latest search; older replies are ignored
+let busy = false;
+// One worker, started as soon as the page loads (so the tool keeps working if
+// the connection drops) and reused for every search. It's only replaced when a
+// search has to be stopped, which is the only time its script is loaded again.
+let worker = startWorker();
+
+function startWorker() {
+  const w = new Worker(workerUrl);
+  w.onmessage = ({ data }) => {
+    if (data.id !== current) return;
+    busy = false;
+    clearTimeout(timer);
+    const text = $("#text").value;
+    if (data.error) {
+      setStatus($("#status"), `Invalid pattern: ${data.error}`, "error");
+      render(text, []);
+      return;
+    }
+    const n = data.matches.length;
+    setStatus($("#status"), n ? `${n}${data.truncated ? "+" : ""} match${n === 1 ? "" : "es"}` : "No matches", n ? "ok" : "warn");
+    render(text, data.matches);
+  };
   return w;
+}
+
+function restartWorker() {
+  worker.terminate();
+  worker = startWorker();
+  busy = false;
 }
 
 function render(text, matches) {
@@ -38,31 +60,20 @@ function run() {
   const pattern = $("#pattern").value;
   const text = $("#text").value;
   const flags = [...document.querySelectorAll(".flag:checked")].map((f) => f.value).join("");
-  if (worker) worker.terminate(); // a newer search replaces any one still running
   clearTimeout(timer);
+  current++;
+  if (busy) restartWorker(); // the previous search is still running: stop it
   if (!pattern) {
     setStatus($("#status"), "");
     render(text, []);
     return;
   }
-  worker = takeWorker();
+  busy = true;
   timer = setTimeout(() => {
-    worker.terminate();
-    worker = null;
+    restartWorker();
     setStatus($("#status"), `Stopped after ${TIMEOUT_MS / 1000} s: this pattern is too slow on this text (likely catastrophic backtracking)`, "error");
   }, TIMEOUT_MS);
-  worker.onmessage = ({ data }) => {
-    clearTimeout(timer);
-    if (data.error) {
-      setStatus($("#status"), `Invalid pattern: ${data.error}`, "error");
-      render(text, []);
-      return;
-    }
-    const n = data.matches.length;
-    setStatus($("#status"), n ? `${n}${data.truncated ? "+" : ""} match${n === 1 ? "" : "es"}` : "No matches", n ? "ok" : "warn");
-    render(text, data.matches);
-  };
-  worker.postMessage({ pattern, flags, text });
+  worker.postMessage({ id: current, pattern, flags, text });
 }
 
 const later = debounce(run, 150);
