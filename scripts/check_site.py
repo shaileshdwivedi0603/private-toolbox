@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; "
        "font-src 'self'; worker-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'")
 # the only outside addresses a page may link to (not load from)
-ALLOWED_EXTERNAL_LINKS = ("https://d3grzrpp7aqb1x.cloudfront.net",)
+ALLOWED_EXTERNAL_LINKS = ("https://d3grzrpp7aqb1x.cloudfront.net", "https://github.com/shaileshdwivedi0603/private-toolbox")
 
 
 class Page(HTMLParser):

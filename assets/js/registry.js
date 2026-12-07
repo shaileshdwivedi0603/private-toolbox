@@ -6,6 +6,7 @@ export const SITE = {
   tagline: "Free developer and everyday tools that run entirely in your browser.",
   author: "Shailesh Dwivedi",
   authorUrl: "https://d3grzrpp7aqb1x.cloudfront.net",
+  sourceUrl: "https://github.com/shaileshdwivedi0603/private-toolbox",
 };
 
 export const CATEGORIES = [

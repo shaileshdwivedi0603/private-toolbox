@@ -32,7 +32,7 @@ function footer() {
       el("p", {}, "Everything runs in your browser. Nothing you type or open is uploaded, stored or tracked. ",
         el("a", { href: `${root}privacy/` }, "How this is enforced"), "."),
       el("p", {}, `© ${new Date().getFullYear()} `, el("a", { href: SITE.authorUrl, rel: "noopener" }, SITE.author),
-        " · Free to use, no sign-up.")));
+        " · Free to use, no sign-up · ", el("a", { href: SITE.sourceUrl, rel: "noopener" }, "Open source (MIT)"))));
 }
 
 // Phase 1: the slots hold our own content. Their size is fixed in CSS so real

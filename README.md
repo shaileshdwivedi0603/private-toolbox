@@ -67,3 +67,7 @@ tests/                     unit and page tests
 | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) | 1.4.4 | MIT | QR codes |
 
 `python scripts/fetch_vendor.py` downloads them again from npm, checking each against the registry's sha512 integrity value.
+
+## License
+
+[MIT](LICENSE) © 2026 Shailesh Dhar Dwivedi. The vendored libraries keep their own MIT licenses (in `assets/vendor/`).

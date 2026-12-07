@@ -1,6 +1,6 @@
 # Private Toolbox: Design
 
-**Status:** v1 built and tested locally (13 tools). Not yet published or deployed.
+**Status:** v1 built and tested (13 tools). Source public on GitHub under the MIT license; not yet deployed.
 
 ## 1. Goals
 
@@ -90,4 +90,4 @@ Alternatives at $0: Cloudflare Pages (supports custom headers) or GitHub Pages (
 - **Next tools:** YAML/Kubernetes manifest checker, JSON ↔ CSV, SQL formatter, UUID/ULID and password generator, Markdown preview, unit and number-base converters, color converter and contrast checker, PDF → images, image → PDF, OCR (Tesseract.js, large download).
 - **Not planned:** Word/Excel/PowerPoint → PDF. High-quality conversion needs a server (LibreOffice), which would break the no-upload promise.
 - Installable offline app (service worker + manifest), so the tools work with no connection at all.
-- Publish the source on GitHub (choose a license first) and link it from the privacy page.
+- ~~Publish the source on GitHub and link it from the privacy page.~~ Done (MIT).
