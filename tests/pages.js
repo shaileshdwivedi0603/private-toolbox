@@ -287,6 +287,45 @@ test("image: converts and resizes a PNG to JPEG", async () => {
   close(p);
 });
 
+test("navigation: every non-home page links back to the catalogue, and the app Back button exists", async () => {
+  for (const path of ["../privacy/", ...TOOLS.map((t) => `../tools/${t.slug}/`)]) {
+    const p = await open(path);
+    const crumb = p.$(".crumbs a");
+    if (!crumb || crumb.textContent !== "← All tools") throw new Error(`no "← All tools" link on ${path}`);
+    if (!p.$(".app-back")) throw new Error(`no app Back button on ${path}`);
+    // hidden in a normal browser tab, which has its own Back button
+    if (p.win.getComputedStyle(p.$(".app-back")).display !== "none") throw new Error("Back button should be hidden in a tab");
+    close(p);
+  }
+  const p = await open("../tools/cron/");
+  // a real click event: open() replaces <a>.click() to capture downloads
+  p.$(".crumbs a").dispatchEvent(new p.win.MouseEvent("click", { bubbles: true, cancelable: true }));
+  await waitFor(() => p.frame.contentWindow.location.pathname === "/" &&
+    p.frame.contentDocument.querySelectorAll("#catalog .card").length === TOOLS.length, "the home page");
+  p.frame.remove();
+});
+
+test("install: the button shows instructions, or opens the browser's own install prompt", async () => {
+  const p = await open("../tools/json/");
+  const button = p.$(".install-button");
+  if (!button || button.hidden) throw new Error("no visible Install app button");
+  // no install prompt offered (as in this test browser): instructions appear
+  button.click();
+  if (p.$(".install-help").hidden || !text(p, ".install-help").includes("Add to Home Screen")) throw new Error("no instructions");
+  button.click();
+  if (!p.$(".install-help").hidden) throw new Error("instructions should toggle closed");
+  // the browser offers its prompt: the button opens it, and hides after installing
+  let prompted = false;
+  const offer = new p.win.Event("beforeinstallprompt", { cancelable: true });
+  offer.prompt = () => { prompted = true; };
+  offer.userChoice = Promise.resolve({ outcome: "accepted" });
+  p.win.dispatchEvent(offer);
+  if (!offer.defaultPrevented) throw new Error("the prompt should be kept for the button");
+  button.click();
+  await waitFor(() => prompted && button.hidden, "the install prompt");
+  close(p);
+});
+
 test("paste anything: a pasted JWT opens in the JWT Decoder, and the hand-off is deleted", async () => {
   const p = await open("../");
   type(p, "#paste", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjMiLCJuYW1lIjoiQWRhIiwiaWF0IjoxNzAwMDAwMDAwLCJleHAiOjE3MDAwMDM2MDB9.sig");

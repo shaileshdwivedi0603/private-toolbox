@@ -5,6 +5,7 @@ import { SITE, TOOLS, CATEGORIES } from "./registry.js";
 import { el } from "./ui.js";
 import { addRecent } from "./recent.js";
 import { networkMeter } from "./netmeter.js";
+import { installButton } from "./install.js";
 
 const root = document.body.dataset.root || "./";
 const currentSlug = document.body.dataset.tool || "";
@@ -18,15 +19,27 @@ function header() {
     document.documentElement.dataset.theme = next;
     try { localStorage.setItem("theme", next); } catch (e) { /* not saved; still switches */ }
   });
+  // In the installed app there's no browser Back button, so the header gets
+  // its own. CSS shows it only in app mode (display-mode: standalone).
+  const back = el("button", { type: "button", class: "app-back", "aria-label": "Back", title: "Back" }, "←");
+  back.addEventListener("click", () => {
+    if (history.length > 1) history.back();
+    else location.href = root; // opened straight onto this page: go home instead
+  });
+  const isHome = root === "./";
+  const install = installButton();
   return el("header", { class: "site-header" },
     el("a", { class: "skip-link", href: "#main" }, "Skip to content"),
     el("div", { class: "inner" },
+      isHome ? null : back,
       el("a", { class: "brand", href: root }, el("span", { class: "brand-mark", "aria-hidden": "true" }, "PT"), SITE.name),
       el("nav", { class: "header-nav", "aria-label": "Site" },
         networkMeter(`${root}privacy/#verify`),
         el("a", { href: root }, "All tools"),
         el("a", { href: `${root}privacy/` }, "Privacy"),
-        toggle)));
+        install.button,
+        toggle)),
+    install.help);
 }
 
 function footer() {
@@ -68,6 +81,15 @@ function mount(id, node) {
 
 mount("site-header", header());
 mount("site-footer", footer());
+
+// A clear way back to the catalogue above every page's title (except home)
+const heading = document.querySelector("main h1");
+if (heading && root !== "./") {
+  const tool = TOOLS.find((t) => t.slug === currentSlug);
+  const category = tool && CATEGORIES.find((c) => c[0] === tool.category)[1];
+  heading.before(el("nav", { class: "crumbs", "aria-label": "Breadcrumb" },
+    el("a", { href: root }, "← All tools"), category ? el("span", {}, ` / ${category}`) : null));
+}
 const banner = document.getElementById("slot-banner");
 if (banner) banner.append(bannerSlot());
 const rail = document.getElementById("rail");

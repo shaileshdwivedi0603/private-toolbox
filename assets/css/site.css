@@ -68,6 +68,22 @@ code, pre, textarea.code, .mono { font-family: var(--mono); font-size: .9rem; }
   width: 26px; height: 26px; border-radius: 7px; background: var(--accent); color: var(--accent-text);
   display: inline-grid; place-items: center; font-size: .8rem;
 }
+/* Back button: only in the installed app, which has no browser Back button */
+.app-back { display: none; padding: .2rem .6rem; font-size: 1.1rem; line-height: 1; }
+@media (display-mode: standalone), (display-mode: minimal-ui), (display-mode: window-controls-overlay) {
+  .app-back { display: inline-flex; }
+}
+.install-button { padding: .3rem .75rem; font-size: .88rem; border-color: var(--accent); color: var(--accent); }
+.install-help {
+  max-width: 1240px; margin: 0 auto; padding: .8rem 1rem 1rem; border-top: 1px solid var(--border);
+  font-size: .9rem;
+}
+.install-help ul { margin: .4rem 0; padding-left: 1.2rem; }
+
+.crumbs { font-size: .88rem; color: var(--muted); margin-bottom: .35rem; }
+.crumbs a { text-decoration: none; font-weight: 600; }
+.crumbs a:hover { text-decoration: underline; }
+
 .header-nav { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; }
 @media (max-width: 560px) {
   .header-nav { margin-left: 0; width: 100%; }
