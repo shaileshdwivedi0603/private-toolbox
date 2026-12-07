@@ -7,7 +7,7 @@
 // written by scripts/update_sw.py; check_site.py fails if they're out of date.
 
 // <precache>
-const VERSION = "494434f2b611";
+const VERSION = "05655bb06075";
 const FILES = [
   "./",
   "manifest.webmanifest",

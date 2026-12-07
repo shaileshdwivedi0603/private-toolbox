@@ -32,7 +32,7 @@ function header() {
     el("a", { class: "skip-link", href: "#main" }, "Skip to content"),
     el("div", { class: "inner" },
       isHome ? null : back,
-      el("a", { class: "brand", href: root }, el("span", { class: "brand-mark", "aria-hidden": "true" }, "PT"), SITE.name),
+      el("a", { class: "brand", href: root }, el("span", { class: "brand-mark", "aria-hidden": "true" }, "OT"), SITE.name),
       el("nav", { class: "header-nav", "aria-label": "Site" },
         networkMeter(`${root}privacy/#verify`),
         el("a", { href: root }, "All tools"),

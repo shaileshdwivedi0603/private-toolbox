@@ -6,7 +6,7 @@ never has to make a request for an icon after a page loads (which keeps the
 live network counter at exactly 0).
 
 Usage (from the project root):  python scripts/make_icons.py [LETTERS]
-LETTERS defaults to "PT"; change it if the site is renamed.
+LETTERS defaults to "OT" (The Offgrid Toolbox); change it if the site is renamed.
 """
 import base64
 import json
@@ -69,7 +69,7 @@ def embed():
 
 
 if __name__ == "__main__":
-    letters = sys.argv[1] if len(sys.argv) > 1 else "PT"
+    letters = sys.argv[1] if len(sys.argv) > 1 else "OT"
     OUT.mkdir(parents=True, exist_ok=True)
     for name, size, maskable in [("icon-192.png", 192, False), ("icon-512.png", 512, False),
                                  ("icon-maskable-512.png", 512, True), ("favicon-32.png", 32, False)]:

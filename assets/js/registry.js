@@ -2,8 +2,8 @@
 // plus tools/<slug>/index.html and assets/js/tools/<slug>.js.
 
 export const SITE = {
-  name: "Private Toolbox",
-  tagline: "Free developer and everyday tools that run entirely in your browser.",
+  name: "The Offgrid Toolbox",
+  tagline: "Free developer and everyday tools that run entirely in your browser. Your data stays off the grid.",
   author: "Shailesh Dwivedi",
   authorUrl: "https://d3grzrpp7aqb1x.cloudfront.net",
   sourceUrl: "https://github.com/shaileshdwivedi0603/private-toolbox",

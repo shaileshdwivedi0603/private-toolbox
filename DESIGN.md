@@ -1,4 +1,4 @@
-# Private Toolbox: Design
+# The Offgrid Toolbox: Design
 
 **Status:** v1 built and tested (13 tools). Source public on GitHub under the MIT license; not yet deployed.
 
