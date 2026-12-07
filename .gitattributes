@@ -1,2 +1,6 @@
+# Keep LF line endings in every checkout, so file contents (and the offline
+# copy's content-hash version in sw.js) are identical on every machine
+* text=auto eol=lf
+*.png binary
 # Third-party files must stay byte-identical to the verified downloads
 assets/vendor/** -text
