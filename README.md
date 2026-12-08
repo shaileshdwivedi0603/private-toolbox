@@ -13,7 +13,7 @@ By Shailesh Dwivedi · Design and roadmap: [DESIGN.md](DESIGN.md)
 | Data & formats | JSON formatter & JSON ↔ YAML converter · Text diff · Regex tester |
 | SRE & DevOps | Cron generator & explainer · Timestamp converter · CIDR / subnet calculator · SLO & error budget calculator |
 | Encoding & security | JWT decoder · Base64 / URL / HTML encoder · SHA hash generator & checksum verifier |
-| PDF & images | PDF merge & split · Image compressor & converter · QR code generator |
+| PDF & images | PDF merge & split · Outlook MSG to PDF (with attachments) · Image compressor & converter · QR code generator |
 
 ## What makes it different
 
@@ -36,7 +36,7 @@ python scripts/serve.py          # http://127.0.0.1:8090/
 python scripts/check_site.py     # static checks: same strict policy on every page, no inline code,
                                  # no third-party URLs, no network APIs, registry matches the files,
                                  # offline file list up to date
-python scripts/run_tests.py      # 59 browser tests in headless Edge/Chrome, plus the network
+python scripts/run_tests.py      # 69 browser tests in headless Edge/Chrome, plus the network
                                  # counter on real top-level pages
 ```
 
@@ -85,8 +85,10 @@ tests/                     unit and page tests
 | [pdf-lib](https://github.com/Hopding/pdf-lib) | 1.17.1 | MIT | PDF merge and split |
 | [js-yaml](https://github.com/nodeca/js-yaml) | 4.1.0 | MIT | JSON ↔ YAML |
 | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) | 1.4.4 | MIT | QR codes |
+| [@kenjiuno/msgreader](https://github.com/HiraokaHyperTools/msgreader) | 1.29.0 | Apache-2.0 | Reading Outlook .msg emails |
+| [@kenjiuno/decompressrtf](https://www.npmjs.com/package/@kenjiuno/decompressrtf) | 0.1.4 | BSD-2-Clause | Decompressing Outlook's RTF email bodies |
 
-`python scripts/fetch_vendor.py` downloads them again from npm, checking each against the registry's sha512 integrity value.
+`python scripts/fetch_vendor.py` downloads the first three again from npm, checking each against the registry's sha512 integrity value. `python scripts/bundle_msgreader.py` does the same for the two email libraries and wraps their modules into one static file (`assets/vendor/msgreader.js`), replacing the iconv-lite dependency with the browser's TextDecoder. `python scripts/fetch_msg_fixtures.py` downloads the sample Outlook emails the tests use (from the msgreader project, pinned to one commit).
 
 ## License
 

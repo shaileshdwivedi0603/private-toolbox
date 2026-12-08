@@ -16,6 +16,12 @@ ROOT = Path(__file__).resolve().parent.parent
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; "
        "font-src 'self'; worker-src 'self' blob:; manifest-src 'self'; connect-src 'none'; form-action 'none'; "
        "base-uri 'none'")
+# The one deliberate exception: the MSG → PDF page shows HTML emails, which lay
+# themselves out with inline styles. Only style-src changes; scripts, network
+# and everything else stay exactly as strict.
+PAGE_CSP = {
+    "tools/msg/index.html": CSP.replace("style-src 'self';", "style-src 'self' 'unsafe-inline';"),
+}
 # the only outside addresses a page may link to (not load from)
 ALLOWED_EXTERNAL_LINKS = ("https://d3grzrpp7aqb1x.cloudfront.net", "https://github.com/shaileshdwivedi0603/private-toolbox")
 
@@ -55,7 +61,7 @@ def main():
         page.feed(path.read_text(encoding="utf-8"))
         if rel.startswith("tests/"):
             continue
-        if page.csp != CSP:
+        if page.csp != PAGE_CSP.get(rel, CSP):
             problems.append(f"{rel}: CSP differs from the site policy")
         if not page.title:
             problems.append(f"{rel}: no <title>")

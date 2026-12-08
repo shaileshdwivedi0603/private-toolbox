@@ -1,6 +1,7 @@
 // Page tests: each page is loaded in an iframe and used the way a person would,
 // then checked for the right result, no blocked requests and no errors.
 import { TOOLS } from "../assets/js/registry.js";
+import { MSG_FIXTURES } from "./fixtures/msg.js";
 
 export const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
@@ -95,9 +96,11 @@ test("home: catalogue, tool count, popular row, search and category chips", asyn
   type(p, "#search", "");
 
   p.$('#chips [data-category="files"]').click();
-  if (catalog() !== 3 || !p.$("#popular").hidden) throw new Error("PDF & images chip should show 3 tools");
+  const files = TOOLS.filter((t) => t.category === "files").length;
+  if (catalog() !== files || !p.$("#popular").hidden) throw new Error(`PDF & images chip should show ${files} tools`);
   type(p, "#search", "pdf");
-  if (catalog() !== 1) throw new Error("chip and search should combine");
+  const pdfFiles = TOOLS.filter((t) => t.category === "files" && `${t.name} ${t.description} ${t.keywords}`.toLowerCase().includes("pdf")).length;
+  if (catalog() !== pdfFiles || pdfFiles >= files) throw new Error("chip and search should combine");
   close(p);
 });
 
@@ -323,6 +326,42 @@ test("install: the button shows instructions, or opens the browser's own install
   if (!offer.defaultPrevented) throw new Error("the prompt should be kept for the button");
   button.click();
   await waitFor(() => prompted && button.hidden, "the install prompt");
+  close(p);
+});
+
+test("msg to pdf: opens a real Outlook email with an inline image, saves attachments and prints", async () => {
+  const p = await open("../tools/msg/");
+  const msgFile = (name) => new p.win.File([Uint8Array.from(atob(MSG_FIXTURES[name]), (c) => c.charCodeAt(0))], name);
+
+  drop(p, "#drop", [new p.win.File(["hello"], "notes.txt")]);
+  if (!text(p, "#status").includes("isn't a .msg file")) throw new Error(text(p, "#status"));
+
+  drop(p, "#drop", [msgFile("attachAndInline.msg")]);
+  await waitFor(() => p.$("#preview").contentDocument?.querySelector(".email-subject")?.textContent === "Attach and inline", "the preview");
+  const frameDoc = p.$("#preview").contentDocument;
+  const img = frameDoc.querySelector(".WordSection1 img");
+  if (!img || !img.getAttribute("src").startsWith("blob:")) throw new Error("the inline image wasn't replaced with a local copy");
+  await waitFor(() => img.complete && img.naturalWidth > 0, "the inline image to display");
+  if (frameDoc.querySelector("script")) throw new Error("script in preview");
+
+  // the hidden inline image isn't offered as an attachment; the real one is, and saves
+  const names = [...p.doc.querySelectorAll("#attachments .name")].map((n) => n.textContent);
+  if (JSON.stringify(names) !== '["attach.png"]') throw new Error(`attachments ${names}`);
+  p.$("#attachments button").click();
+  await waitFor(() => p.win.__downloads.length === 1, "the attachment download");
+  if (p.win.__downloads[0].name !== "attach.png" || p.win.__downloads[0].blob.size !== 1558) throw new Error("wrong attachment");
+
+  // "Save as PDF" opens the print window for the email (recorded, not shown, here)
+  let printed = false;
+  p.$("#preview").contentWindow.print = () => { printed = true; };
+  p.$("#save-pdf").click();
+  if (!printed) throw new Error("Save as PDF didn't print the email");
+  if (frameDoc.title !== "Attach and inline") throw new Error("the PDF's suggested name should be the subject");
+
+  // Chinese, Japanese and Korean text survives in the preview
+  drop(p, "#drop", [msgFile("Hello +CJK.msg")]);
+  await waitFor(() => p.$("#preview").contentDocument?.body?.textContent.includes("안녕하세요"), "the CJK email");
+  await expectNoNetwork(p);
   close(p);
 });
 

@@ -8,6 +8,11 @@ import { decodeJwt } from "../assets/js/lib/jwt.js";
 import { parseTimestamp, inZone } from "../assets/js/lib/time.js";
 import { parsePageRanges } from "../assets/js/lib/pages.js";
 import { detect } from "../assets/js/lib/detect.js";
+import { codepageLabel, rtfToHtml } from "../assets/js/lib/rtf.js";
+import { readMsg, buildEmailDocument } from "../assets/js/lib/email.js";
+import { MSG_FIXTURES } from "./fixtures/msg.js";
+
+const msgBuffer = (name) => Uint8Array.from(atob(MSG_FIXTURES[name]), (c) => c.charCodeAt(0)).buffer;
 
 export const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
@@ -216,6 +221,65 @@ test("detect: no guess for ordinary text, invalid JSON or empty input", () => {
   eq(detect("{not json"), []);
   eq(detect("   "), []);
   eq(detect("60 * * * *").some((f) => f.slug === "cron"), false); // minute 60 is invalid
+});
+
+// ---------- Outlook MSG → PDF ----------
+test("rtf: code pages map to decoder labels", () => {
+  eq([932, 50220, 936, 949, 950, 1251, 1252, 20127, 28592].map(codepageLabel),
+    ["shift_jis", "shift_jis", "gbk", "euc-kr", "big5", "windows-1251", "windows-1252", "windows-1252", "iso-8859-2"]);
+});
+test("rtf: unwraps encapsulated HTML, per-font character sets, and skips RTF-only text", () => {
+  const rtf = String.raw`{\rtf1\ansi\ansicpg1252\fromhtml1 \deff0{\fonttbl{\f0 Arial;}{\f1\fcharset134 SimSun;}}` +
+    String.raw`{\*\htmltag19 <html>}{\*\htmltag50 <body>}caf\'e9 \htmlrtf ignored\htmlrtf0  {\f1 \'c4\'e3}` +
+    "\\u8364?" + // written as a normal string: the six characters 荤, then the fallback "?"
+    String.raw`{\*\mhtmltag58 not this}{\*\htmltag58 </body>}}`;
+  eq(rtfToHtml(new TextEncoder().encode(rtf)), "<html><body>café  你€</body>");
+  eq(rtfToHtml(new TextEncoder().encode(String.raw`{\rtf1\ansi plain}`)), null);
+});
+test("msg: reads subject, people, date, bodies and attachments from real Outlook files", () => {
+  const t = readMsg(msgBuffer("test1.msg"));
+  eq([t.subject, t.text, t.date.toISOString()], ["title", "body\r\n", "2019-03-05T07:22:17.000Z"]);
+  eq([t.to, t.cc], [[{ name: "to@example.com", email: "to@example.com" }], [{ name: "cc@example.com", email: "cc@example.com" }]]);
+
+  const cjk = readMsg(msgBuffer("Hello +CJK.msg"));
+  for (const word of ["你好", "こんにちは", "안녕하세요"]) {
+    if (!cjk.text.includes(word) || !cjk.html.includes(word)) throw new Error(`"${word}" missing from text or HTML`);
+  }
+  const jp = readMsg(msgBuffer("nonUnicodeCP932.msg")); // legacy Japanese character set
+  eq([jp.subject, jp.encoding], ["日本語 Non Unicode タイトル", "shift_jis"]);
+
+  const inline = readMsg(msgBuffer("attachAndInline.msg"));
+  eq(inline.attachments.map((a) => [a.name, a.size, a.hidden, a.contentId]),
+    [["attach.png", 1558, false, ""], ["image001.png", 809, true, "image001.png@01D78380.EF6DC500"]]);
+  if (!inline.html.includes('src="cid:image001.png@01D78380.EF6DC500"')) throw new Error("inline image reference lost");
+  eq(inline.attachments[0].bytes().length, 1558);
+
+  const links = readMsg(msgBuffer("htmlLink.msg"));
+  if (!links.html.includes('<a href="https://google.com/">')) throw new Error("link lost");
+
+  const nested = readMsg(msgBuffer("msgInMsg.msg"));
+  eq(nested.attachments.map((a) => a.embedded), [true, false]);
+  throws(() => readMsg(new TextEncoder().encode("not an email").buffer), /Outlook/);
+});
+test("msg: the printable document strips scripts and remote images, and keeps inline ones", async () => {
+  const email = {
+    subject: "Hi <b>there</b>", from: { name: "Ada", email: "ada@example.com" },
+    to: [{ name: "", email: "bob@example.com" }], cc: [], bcc: [], date: null, text: "", attachments: [],
+    html: `<html><head><script>alert(1)</script><meta http-equiv="refresh" content="0;url=https://evil.example"></head>
+      <body onload="x()"><p>Hello</p><a href="javascript:alert(1)">bad</a><img src="https://tracker.example/p.gif">
+      <img src="//cdn.example/x.png"><img src="cid:logo@1"><form action="https://x"><input></form></body></html>`,
+  };
+  const before = window.__cspViolations.length;
+  const { html, remoteImages } = buildEmailDocument(email, { stylesheet: "x.css", imageUrl: (cid) => (cid === "logo@1" ? "blob:local" : null) });
+  await new Promise((r) => setTimeout(r, 50)); // violation events are delivered asynchronously
+  if (window.__cspViolations.length !== before) throw new Error("parsing the email triggered a policy violation");
+  eq(remoteImages, 2);
+  for (const bad of ["<script", "onload", "javascript:", "tracker.example", "cdn.example", "<form", "http-equiv"]) {
+    if (html.includes(bad)) throw new Error(`document still contains ${bad}`);
+  }
+  for (const good of ['src="blob:local"', "<p>Hello</p>", "Hi &lt;b&gt;there&lt;/b&gt;", "Ada &lt;ada@example.com&gt;", "2 remote images were not loaded"]) {
+    if (!html.includes(good)) throw new Error(`document is missing ${good}`);
+  }
 });
 
 // ---------- PDF page ranges ----------

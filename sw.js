@@ -7,7 +7,7 @@
 // written by scripts/update_sw.py; check_site.py fails if they're out of date.
 
 // <precache>
-const VERSION = "c7fe659f5c48";
+const VERSION = "daf172fb6f98";
 const FILES = [
   "./",
   "manifest.webmanifest",
@@ -21,11 +21,13 @@ const FILES = [
   "tools/image/",
   "tools/json/",
   "tools/jwt/",
+  "tools/msg/",
   "tools/pdf/",
   "tools/qr/",
   "tools/regex/",
   "tools/slo/",
   "tools/timestamp/",
+  "assets/css/email-print.css",
   "assets/css/site.css",
   "assets/icons/favicon-32.png",
   "assets/icons/icon-192.png",
@@ -39,9 +41,11 @@ const FILES = [
   "assets/js/lib/cron.js",
   "assets/js/lib/detect.js",
   "assets/js/lib/diff.js",
+  "assets/js/lib/email.js",
   "assets/js/lib/encode.js",
   "assets/js/lib/jwt.js",
   "assets/js/lib/pages.js",
+  "assets/js/lib/rtf.js",
   "assets/js/lib/slo.js",
   "assets/js/lib/time.js",
   "assets/js/logo.js",
@@ -58,6 +62,7 @@ const FILES = [
   "assets/js/tools/image.js",
   "assets/js/tools/json.js",
   "assets/js/tools/jwt.js",
+  "assets/js/tools/msg.js",
   "assets/js/tools/pdf.js",
   "assets/js/tools/qr.js",
   "assets/js/tools/regex.js",
@@ -65,8 +70,11 @@ const FILES = [
   "assets/js/tools/timestamp.js",
   "assets/js/ui.js",
   "assets/js/workers/regex-worker.js",
+  "assets/vendor/decompressrtf.LICENSE.txt",
   "assets/vendor/js-yaml.LICENSE.txt",
   "assets/vendor/js-yaml.min.js",
+  "assets/vendor/msgreader.js",
+  "assets/vendor/msgreader.LICENSE.txt",
   "assets/vendor/pdf-lib.LICENSE.txt",
   "assets/vendor/pdf-lib.min.js",
   "assets/vendor/qrcode-generator.LICENSE.txt",

@@ -43,7 +43,7 @@ def top_level_counters(browser, port):
     skip icon and manifest fetches) and reads the header's network counter."""
     problems = []
     with tempfile.TemporaryDirectory() as profile:
-        for path in ["/", "/privacy/", "/tools/pdf/"]:
+        for path in ["/", "/privacy/", "/tools/pdf/", "/tools/msg/"]:
             dom = subprocess.run(
                 [browser, "--headless=new", "--disable-gpu", "--no-first-run", f"--user-data-dir={profile}",
                  "--virtual-time-budget=6000", "--dump-dom", f"http://127.0.0.1:{port}{path}"],
