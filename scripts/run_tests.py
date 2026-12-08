@@ -7,6 +7,7 @@ server when it finishes. Usage (from the project root):
 
 Exit code 0 when everything passes.
 """
+import html
 import re
 import shutil
 import subprocess
@@ -50,9 +51,14 @@ def top_level_counters(browser, port):
             badge = re.search(r'<a class="privacy-badge[^"]*"[^>]*>(.*?)</a>', dom, re.S)
             shown = re.sub(r"<[^>]+>", "", badge.group(1)) if badge else "no counter"
             status = "ok" if "0 sent · 0 blocked" in shown else "FAIL"
+            print(f"{status:<6}top-level network counter on {path}: {shown.strip()}")
             if status == "FAIL":
                 problems.append(path)
-            print(f"{status:<6}top-level network counter on {path}: {shown.strip()}")
+                # the counter's tooltip lists exactly what was requested
+                title = re.search(r'<a class="privacy-badge[^"]*"[^>]*title="([^"]*)"', dom) or \
+                    re.search(r'title="([^"]*)"[^>]*class="privacy-badge', dom)
+                if title:
+                    print("      " + html.unescape(title.group(1)).replace("\n", "\n      "))
     return problems
 
 

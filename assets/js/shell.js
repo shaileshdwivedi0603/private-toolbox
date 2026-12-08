@@ -37,6 +37,7 @@ function header() {
         networkMeter(`${root}privacy/#verify`),
         el("a", { href: root }, "All tools"),
         el("a", { href: `${root}privacy/` }, "Privacy"),
+        el("a", { href: `${root}feedback/` }, "Feedback"),
         install.button,
         toggle)),
     install.help);

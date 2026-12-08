@@ -343,10 +343,13 @@ test("feedback: email and GitHub links, browser details only, nothing sent", asy
   if (p.doc.querySelector("form")) throw new Error("the feedback page must not have a form");
   await expectNoNetwork(p);
   close(p);
-  // every page's footer links to it
-  const home = await open("../");
-  if (!home.$('.site-footer a[href$="feedback/"]')) throw new Error("no Feedback link in the footer");
-  close(home);
+  // the header menu and the footer link to it, on every kind of page
+  for (const path of ["../", "../tools/json/", "../privacy/"]) {
+    const page = await open(path);
+    if (!page.$('.header-nav a[href$="feedback/"]')) throw new Error(`no Feedback link in the header on ${path}`);
+    if (!page.$('.site-footer a[href$="feedback/"]')) throw new Error(`no Feedback link in the footer on ${path}`);
+    close(page);
+  }
 });
 
 test("paste anything: a pasted JWT opens in the JWT Decoder, and the hand-off is deleted", async () => {
