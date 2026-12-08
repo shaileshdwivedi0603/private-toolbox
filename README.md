@@ -13,7 +13,7 @@ By Shailesh Dwivedi · Design and roadmap: [DESIGN.md](DESIGN.md)
 | Data & formats | JSON formatter & JSON ↔ YAML converter · Text diff · Regex tester |
 | SRE & DevOps | Cron generator & explainer · Timestamp converter · CIDR / subnet calculator · SLO & error budget calculator |
 | Encoding & security | JWT decoder · Base64 / URL / HTML encoder · SHA hash generator & checksum verifier |
-| PDF & images | PDF merge & split · Outlook MSG to PDF (with attachments) · Image compressor & converter · QR code generator |
+| PDF & images | PDF merge & split · Email to PDF: Outlook .msg and .eml (with attachments) · Image compressor & converter · QR code generator |
 
 ## What makes it different
 
@@ -36,7 +36,7 @@ python scripts/serve.py          # http://127.0.0.1:8090/
 python scripts/check_site.py     # static checks: same strict policy on every page, no inline code,
                                  # no third-party URLs, no network APIs, registry matches the files,
                                  # offline file list up to date
-python scripts/run_tests.py      # 69 browser tests in headless Edge/Chrome, plus the network
+python scripts/run_tests.py      # 73 browser tests in headless Edge/Chrome, plus the network
                                  # counter on real top-level pages
 ```
 
@@ -60,7 +60,7 @@ assets/js/shell.js         shared header, footer and the reserved ad/support slo
 assets/js/netmeter.js      the live network counter in the header
 assets/js/recent.js        "Recently used" tool names (this browser only)
 assets/js/ui.js            small DOM helpers, including the "Paste anything" hand-off
-assets/js/lib/             pure logic, unit-tested (cron, cidr, diff, slo, jwt, encode, time, pages, detect)
+assets/js/lib/             pure logic, unit-tested (cron, cidr, diff, slo, jwt, encode, time, pages, detect, rtf, email, mime)
 assets/icons/              app icons (embedded into the pages and manifest by make_icons.py)
 manifest.webmanifest       app manifest, for "Install"
 sw.js                      service worker: the offline copy of the site's own files
@@ -89,6 +89,8 @@ tests/                     unit and page tests
 | [@kenjiuno/decompressrtf](https://www.npmjs.com/package/@kenjiuno/decompressrtf) | 0.1.4 | BSD-2-Clause | Decompressing Outlook's RTF email bodies |
 
 `python scripts/fetch_vendor.py` downloads the first three again from npm, checking each against the registry's sha512 integrity value. `python scripts/bundle_msgreader.py` does the same for the two email libraries and wraps their modules into one static file (`assets/vendor/msgreader.js`), replacing the iconv-lite dependency with the browser's TextDecoder. `python scripts/fetch_msg_fixtures.py` downloads the sample Outlook emails the tests use (from the msgreader project, pinned to one commit).
+
+`.eml` emails (the standard internet format used by Gmail, Thunderbird and Apple Mail) are read by our own MIME reader, `assets/js/lib/mime.js`, with no library. `python scripts/make_eml_fixtures.py` writes its test emails with Python's standard `email` library, so the reader is checked against an independent implementation.
 
 ## License
 

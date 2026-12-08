@@ -1,5 +1,6 @@
 import { $, el, setStatus, download, filePicker, formatBytes } from "../ui.js";
 import { readMsg, buildEmailDocument } from "../lib/email.js";
+import { readEml, isOutlookMsg } from "../lib/mime.js";
 
 const STYLESHEET = new URL("../../css/email-print.css", import.meta.url).href;
 const frame = $("#preview");
@@ -28,7 +29,8 @@ function open(file, buffer) {
   reset();
   let email;
   try {
-    email = readMsg(buffer);
+    // decided by the file's content, so a misnamed file still opens
+    email = isOutlookMsg(buffer) ? readMsg(buffer) : readEml(buffer);
   } catch (e) {
     setStatus($("#status"), e.message, "error");
     $("#actions").hidden = $("#preview-panel").hidden = $("#attachments-panel").hidden = true;
@@ -61,8 +63,8 @@ function open(file, buffer) {
 
 filePicker($("#drop"), $("#file"), async ([file]) => {
   if (!file) return;
-  if (!/\.msg$/i.test(file.name)) {
-    setStatus($("#status"), `${file.name} isn't a .msg file. Save the email from Outlook with File → Save As → Outlook Message Format.`, "error");
+  if (!/\.(msg|eml)$/i.test(file.name)) {
+    setStatus($("#status"), `${file.name} isn't an email file (.msg or .eml). In Outlook use File → Save As; in Gmail, ⋮ → Download message; in Thunderbird or Apple Mail, File → Save As.`, "error");
     return;
   }
   open(file, await file.arrayBuffer());

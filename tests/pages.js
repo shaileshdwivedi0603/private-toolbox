@@ -2,6 +2,7 @@
 // then checked for the right result, no blocked requests and no errors.
 import { TOOLS } from "../assets/js/registry.js";
 import { MSG_FIXTURES } from "./fixtures/msg.js";
+import { EML_FIXTURES } from "./fixtures/eml.js";
 
 export const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
@@ -334,7 +335,7 @@ test("msg to pdf: opens a real Outlook email with an inline image, saves attachm
   const msgFile = (name) => new p.win.File([Uint8Array.from(atob(MSG_FIXTURES[name]), (c) => c.charCodeAt(0))], name);
 
   drop(p, "#drop", [new p.win.File(["hello"], "notes.txt")]);
-  if (!text(p, "#status").includes("isn't a .msg file")) throw new Error(text(p, "#status"));
+  if (!text(p, "#status").includes("isn't an email file")) throw new Error(text(p, "#status"));
 
   drop(p, "#drop", [msgFile("attachAndInline.msg")]);
   await waitFor(() => p.$("#preview").contentDocument?.querySelector(".email-subject")?.textContent === "Attach and inline", "the preview");
@@ -361,6 +362,37 @@ test("msg to pdf: opens a real Outlook email with an inline image, saves attachm
   // Chinese, Japanese and Korean text survives in the preview
   drop(p, "#drop", [msgFile("Hello +CJK.msg")]);
   await waitFor(() => p.$("#preview").contentDocument?.body?.textContent.includes("안녕하세요"), "the CJK email");
+  await expectNoNetwork(p);
+  close(p);
+});
+
+test("email to pdf: opens a .eml email with an inline image, a blocked tracker and attachments", async () => {
+  const p = await open("../tools/msg/");
+  const emlFile = (name) => new p.win.File([Uint8Array.from(atob(EML_FIXTURES[name]), (c) => c.charCodeAt(0))], name);
+
+  drop(p, "#drop", [emlFile("newsletter.eml")]);
+  await waitFor(() => p.$("#preview").contentDocument?.querySelector(".email-subject")?.textContent === "Café ☕ menu, 日本語 and more", "the preview");
+  const frameDoc = p.$("#preview").contentDocument;
+  const img = frameDoc.querySelector("#logo");
+  if (!img || !img.getAttribute("src").startsWith("blob:")) throw new Error("the inline image wasn't replaced with a local copy");
+  await waitFor(() => img.complete && img.naturalWidth === 24, "the inline image to display");
+  if (frameDoc.body.innerHTML.includes("tracker.example")) throw new Error("the tracking image is still there");
+  if (!text(p, "#status").includes("1 remote image blocked")) throw new Error(text(p, "#status"));
+  if (!frameDoc.querySelector(".email-meta").textContent.includes("Zoë, Smith <zoe@example.com>")) throw new Error("sender");
+
+  const names = [...p.doc.querySelectorAll("#attachments .name")].map((n) => n.textContent);
+  if (JSON.stringify(names) !== '["Résumé 2026.pdf","Original booking (attached email)"]') throw new Error(`attachments ${names}`);
+  p.$("#attachments button").click();
+  await waitFor(() => p.win.__downloads.length === 1, "the attachment download");
+  const saved = p.win.__downloads[0];
+  if (saved.name !== "Résumé 2026.pdf" || saved.blob.size !== 18 || saved.blob.type !== "application/pdf") throw new Error("wrong attachment");
+
+  // a .msg file renamed to .eml still opens: the format is read from the content
+  drop(p, "#drop", [new p.win.File([Uint8Array.from(atob(MSG_FIXTURES["test1.msg"]), (c) => c.charCodeAt(0))], "renamed.eml")]);
+  await waitFor(() => p.$("#preview").contentDocument?.querySelector(".email-subject")?.textContent === "title", "the renamed Outlook email");
+
+  drop(p, "#drop", [emlFile("japanese.eml")]);
+  await waitFor(() => p.$("#preview").contentDocument?.body?.textContent.includes("会議は午後3時です"), "the Japanese email");
   await expectNoNetwork(p);
   close(p);
 });

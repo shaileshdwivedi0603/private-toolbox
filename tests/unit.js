@@ -10,9 +10,12 @@ import { parsePageRanges } from "../assets/js/lib/pages.js";
 import { detect } from "../assets/js/lib/detect.js";
 import { codepageLabel, rtfToHtml } from "../assets/js/lib/rtf.js";
 import { readMsg, buildEmailDocument } from "../assets/js/lib/email.js";
+import { readEml, isOutlookMsg, decodeHeader, parseParams, parseAddresses } from "../assets/js/lib/mime.js";
 import { MSG_FIXTURES } from "./fixtures/msg.js";
+import { EML_FIXTURES } from "./fixtures/eml.js";
 
 const msgBuffer = (name) => Uint8Array.from(atob(MSG_FIXTURES[name]), (c) => c.charCodeAt(0)).buffer;
+const emlBuffer = (name) => Uint8Array.from(atob(EML_FIXTURES[name]), (c) => c.charCodeAt(0)).buffer;
 
 export const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
@@ -280,6 +283,50 @@ test("msg: the printable document strips scripts and remote images, and keeps in
   for (const good of ['src="blob:local"', "<p>Hello</p>", "Hi &lt;b&gt;there&lt;/b&gt;", "Ada &lt;ada@example.com&gt;", "2 remote images were not loaded"]) {
     if (!html.includes(good)) throw new Error(`document is missing ${good}`);
   }
+});
+
+// ---------- .eml (MIME) emails ----------
+test("eml: encoded headers, parameters and address lists", () => {
+  eq(decodeHeader("=?utf-8?b?Q2Fmw6k=?= =?utf-8?q?_=E2=98=95?= and more"), "Café ☕ and more"); // the space between encoded words is dropped
+  eq(decodeHeader("=?iso-8859-1?q?Andr=E9?="), "André");
+  eq(decodeHeader("plain UTF-8 bytes: \xc3\xa9"), "plain UTF-8 bytes: é"); // raw 8-bit headers, one char per byte
+  eq(parseParams(`attachment; filename*0*=utf-8''R%C3%A9sum; filename*1*=%C3%A9.pdf; size=3`),
+    { value: "attachment", params: { size: "3", filename: "Résumé.pdf" } });
+  eq(parseParams(`text/html; charset="utf-8"; name="a; b.html"`).params, { charset: "utf-8", name: "a; b.html" });
+  eq(parseAddresses(`"Smith, Bob" <bob@x.org>, =?utf-8?q?Zo=C3=AB=2C?= Smith <zoe@x.org>, carol@x.org, undisclosed-recipients:;`),
+    [{ name: "Smith, Bob", email: "bob@x.org" }, { name: "Zoë, Smith", email: "zoe@x.org" }, { name: "", email: "carol@x.org" }]);
+});
+test("eml: reads a multipart email written by Python's email library", () => {
+  const e = readEml(emlBuffer("newsletter.eml"));
+  eq([e.subject, e.from, e.date.toISOString(), e.encoding], ["Café ☕ menu, 日本語 and more", { name: "Zoë, Smith", email: "zoe@example.com" }, "2026-12-07T09:30:00.000Z", "utf-8"]);
+  eq([e.to, e.cc], [[{ name: "Ada Lovelace", email: "ada@example.com" }, { name: "", email: "bob@example.org" }], [{ name: "", email: "carol@example.net" }]]);
+  if (!e.text.includes("crème brûlée for 5 €")) throw new Error(`text body: ${e.text}`);
+  if (!e.html.includes('<img id="logo" src="cid:logo@offgrid"') || !e.html.includes("crème brûlée for 5 €")) throw new Error("HTML body");
+  // the inline logo is shown in the email, so it isn't listed again; the PDF and the attached email are
+  eq(e.attachments.map((a) => [a.name, a.hidden, a.embedded, a.contentId ?? null]),
+    [["logo.png", true, false, "logo@offgrid"], ["Résumé 2026.pdf", false, false, ""], ["Original booking (attached email)", false, true, null]]);
+  eq([Array.from(e.attachments[0].bytes().slice(1, 4)), e.attachments[1].size], [[...new TextEncoder().encode("PNG")], 18]);
+  eq(new TextDecoder().decode(e.attachments[1].bytes()), "%PDF-1.4\n% sample\n");
+});
+test("eml: legacy Japanese (ISO-2022-JP), quoted-printable and damaged files", () => {
+  const jp = readEml(emlBuffer("japanese.eml"));
+  eq([jp.subject, jp.from.name, jp.encoding, jp.html], ["会議のお知らせ", "山田 太郎", "iso-2022-jp", null]);
+  if (!jp.text.includes("会議は午後3時です")) throw new Error(`text: ${jp.text}`);
+
+  // LF line endings, a folded header, windows-1252 quoted-printable, a filename split
+  // over two parameters, and no closing boundary (as in a file cut short)
+  const raw = [
+    "From: shop@example.com", "Subject: Your", "  order", "Content-Type: multipart/mixed;", ' boundary="b1"', "",
+    "preamble", "--b1", "Content-Type: text/html; charset=windows-1252", "Content-Transfer-Encoding: quoted-printable", "",
+    "<p>Caf=E9 =80 =", "soft break</p>", "--b1", "Content-Type: text/csv",
+    "Content-Disposition: attachment; filename*0=\"order-\"; filename*1=\"42.csv\"", "", "a,b", "",
+  ].join("\n");
+  const e = readEml(new TextEncoder().encode(raw).buffer);
+  eq([e.subject, e.html.trim(), e.text, e.date], ["Your order", "<p>Café € soft break</p>", "", null]);
+  eq(e.attachments.map((a) => [a.name, a.mime, new TextDecoder().decode(a.bytes())]), [["order-42.csv", "text/csv", "a,b\n"]]);
+
+  throws(() => readEml(new TextEncoder().encode("just some text\nwith no headers").buffer), /\.eml/);
+  eq([isOutlookMsg(msgBuffer("test1.msg")), isOutlookMsg(emlBuffer("newsletter.eml")), isOutlookMsg(new ArrayBuffer(0))], [true, false, false]);
 });
 
 // ---------- PDF page ranges ----------

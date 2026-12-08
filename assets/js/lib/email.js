@@ -1,4 +1,4 @@
-// Reading Outlook .msg emails and turning them into a printable document.
+// Reading Outlook .msg emails, and turning any email (.msg, or .eml via mime.js) into a printable document.
 // Uses window.MsgReader and window.decompressRTF from assets/vendor/msgreader.js.
 import { codepageLabel, rtfToHtml } from "./rtf.js";
 
