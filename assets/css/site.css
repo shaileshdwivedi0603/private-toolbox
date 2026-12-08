@@ -65,7 +65,7 @@ code, pre, textarea.code, .mono { font-family: var(--mono); font-size: .9rem; }
 .site-header .inner { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; min-height: 56px; padding-top: .4rem; padding-bottom: .4rem; }
 .brand { font-weight: 700; text-decoration: none; color: var(--text); display: flex; align-items: center; gap: .5rem; }
 .brand-mark {
-  width: 26px; height: 26px; border-radius: 7px; background: var(--accent); color: var(--accent-text);
+  width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: var(--accent-text);
   display: inline-grid; place-items: center; font-size: .8rem;
 }
 /* Back button: only in the installed app, which has no browser Back button */

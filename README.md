@@ -1,3 +1,5 @@
+<img src="assets/icons/logo.svg" alt="The Offgrid Toolbox logo: a grid of squares with one stepping out of it" width="72">
+
 # The Offgrid Toolbox
 
 Free developer and everyday tools that run **entirely in your browser**. Nothing you paste or open is uploaded, stored or tracked, and there's no sign-up. The privacy promise is **enforced by the browser**: every page's Content-Security-Policy includes `connect-src 'none'`, so the page cannot send anything over the network.

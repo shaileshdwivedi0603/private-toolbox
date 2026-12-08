@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -8 76 80" width="152" height="160" fill="#1F6FEB">
+  <title>The Offgrid Toolbox</title>
+  <rect x="8" y="8" width="14" height="14" rx="3"/><rect x="26" y="8" width="14" height="14" rx="3"/>
+  <rect x="44.75" y="8.75" width="12.5" height="12.5" rx="3" fill="none" stroke="#1F6FEB" stroke-width="1.5" stroke-dasharray="3 2.5" opacity="0.5"/>
+  <rect x="8" y="26" width="14" height="14" rx="3"/><rect x="26" y="26" width="14" height="14" rx="3"/><rect x="44" y="26" width="14" height="14" rx="3"/>
+  <rect x="8" y="44" width="14" height="14" rx="3"/><rect x="26" y="44" width="14" height="14" rx="3"/><rect x="44" y="44" width="14" height="14" rx="3"/>
+  <rect x="55" y="-5" width="14" height="14" rx="3" transform="rotate(20 62 2)"/>
+</svg>
