@@ -50,6 +50,26 @@
     <h2>Columns</h2>
     <div class="table-wrap" id="columns"></div>
   </div>
+<!-- help -->
+<section class="help" id="how-to-use" aria-labelledby="how-to-use-title">
+  <h2 id="how-to-use-title">How to use</h2>
+  <ol class="help-steps"><li>Drop a CSV file onto the box, or click it to choose one. You can also paste CSV text under <strong>Or paste CSV text</strong>.</li><li>The file opens as a table. Click a column heading to sort by it; click again to reverse.</li><li>Type in <strong>Filter rows</strong> to show only rows containing those words.</li><li><strong>Columns</strong> below the table summarises each column: its type, empty cells, distinct values, and smallest and largest values.</li></ol>
+  <h3>Example</h3>
+<pre class="help-code"><code>product,units,price
+Notebook,120,45
+Pen,900,10
+Backpack,35,1200</code></pre>
+<p><button type="button" class="try-it" data-try-target="#paste" data-try-value="product,units,price
+Notebook,120,45
+Pen,900,10
+Backpack,35,1200">▶ Try it</button></p>
+  <h3>Good to know</h3>
+  <ul><li>Numbers sort as numbers (9, 10, 100), not as text (10, 100, 9).</li><li>Large files are shown 200 rows at a time, with <strong>Next</strong> and <strong>Previous</strong>.</li><li>The delimiter is detected automatically; change it under <strong>Delimiter</strong> for unusual files.</li><li>The file stays in this tab's memory and is never uploaded, which makes it safe for exports with customer or employee data.</li></ul>
+  <h3>Questions</h3>
+  <details><summary>Can I edit the data?</summary><p>No, it's a viewer. To change the data, use a spreadsheet, or convert it with <a href="../../tools/csv/">JSON ↔ CSV</a>.</p></details>
+  <details><summary>The columns look wrong. Why?</summary><p>The file probably uses a different delimiter. Pick it under <strong>Delimiter</strong>.</p></details>
+</section>
+<!-- /help -->
 </main>
 <aside class="rail" id="rail" aria-label="About this tool"></aside>
 </div>

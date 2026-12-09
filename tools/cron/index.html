@@ -60,6 +60,21 @@
     <h2>The same schedule in other formats</h2>
     <div class="table-wrap" id="convert"></div>
   </div>
+<!-- help -->
+<section class="help" id="how-to-use" aria-labelledby="how-to-use-title">
+  <h2 id="how-to-use-title">How to use</h2>
+  <ol class="help-steps"><li>Choose the <strong>Format</strong>: Unix (crontab), Kubernetes, GitHub Actions, AWS EventBridge or Quartz.</li><li>Type or paste a cron expression, or click a common schedule. It's explained in plain English straight away.</li><li>Edit it field by field under <strong>Build it field by field</strong> if you prefer.</li><li>Check <strong>Next 10 runs</strong> (in your local time or UTC), and <strong>The same schedule in other formats</strong> to copy it for another system.</li></ol>
+  <h3>Example</h3>
+<p>Every 15 minutes during working hours, Monday to Friday:</p>
+<pre class="help-code"><code>*/15 9-17 * * 1-5</code></pre>
+<p><button type="button" class="try-it" data-try-target="#expr" data-try-value="*/15 9-17 * * 1-5">▶ Try it</button></p>
+  <h3>Good to know</h3>
+  <ul><li>Switching the format converts your expression, for example <code>0 9 * * 1-5</code> in Unix becomes <code>cron(0 9 ? * MON-FRI *)</code> in AWS EventBridge.</li><li>AWS EventBridge and Quartz need <code>?</code> in one of the two day fields, number weekdays 1-7 from Sunday, and allow <code>L</code> (last), <code>W</code> (nearest weekday) and <code>#</code> (nth weekday). Quartz also has seconds.</li><li>GitHub Actions and AWS EventBridge rules always run in UTC; the notes under the explanation say which time zone each format uses.</li><li>In Unix cron, if both day-of-month and day-of-week are set, the job runs when <strong>either</strong> matches, a common surprise; the notes point this out.</li><li>Paste a GitHub workflow line like <code>- cron: '30 5 * * 1'</code> as it is: the quotes are ignored.</li></ul>
+  <h3>Questions</h3>
+  <details><summary>Why does my GitHub Actions schedule run late or not at all?</summary><p>GitHub runs scheduled workflows at most every 5 minutes, delays them when busy, and turns them off on public repositories after 60 days without activity.</p></details>
+  <details><summary>What does "This schedule never runs" mean?</summary><p>The fields can't all match, like 30 February.</p></details>
+</section>
+<!-- /help -->
 </main>
 <aside class="rail" id="rail" aria-label="About this tool"></aside>
 </div>

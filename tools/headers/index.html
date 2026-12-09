@@ -54,6 +54,29 @@
     <textarea id="fix-text" class="short" spellcheck="false" readonly aria-label="Suggested headers"></textarea>
     <p class="hint">Test before rolling out, especially Content-Security-Policy: send it as Content-Security-Policy-Report-Only first to see what it would block.</p>
   </div>
+<!-- help -->
+<section class="help" id="how-to-use" aria-labelledby="how-to-use-title">
+  <h2 id="how-to-use-title">How to use</h2>
+  <ol class="help-steps"><li>Get your site's response headers: run <code>curl -sI https://your-site.example</code> in a terminal, or open the browser's developer tools (F12), the <strong>Network</strong> tab, click the page, and copy its <strong>Response Headers</strong>.</li><li>Paste them into <strong>Response headers</strong>. They're checked as you paste (or press <strong>Check headers</strong>).</li><li>Read the grade and the table: what to fix, what to improve, and what's already good.</li><li>Copy the <strong>Suggested headers</strong> as plain headers, or as nginx or Apache configuration.</li></ol>
+  <h3>Example</h3>
+<pre class="help-code"><code>HTTP/2 200
+content-type: text/html
+strict-transport-security: max-age=31536000; includeSubDomains
+x-content-type-options: nosniff
+x-frame-options: DENY
+server: nginx/1.18.0</code></pre>
+<p><button type="button" class="try-it" data-try-target="#input" data-try-value="HTTP/2 200
+content-type: text/html
+strict-transport-security: max-age=31536000; includeSubDomains
+x-content-type-options: nosniff
+x-frame-options: DENY
+server: nginx/1.18.0" data-try-then="#check">▶ Try it</button></p>
+  <h3>Good to know</h3>
+  <ul><li>This page never contacts your site: it only reads what you paste.</li><li>With <code>curl -sIL</code>, which follows redirects, only the final response is checked.</li><li>Checks: Content-Security-Policy, HSTS, clickjacking protection, nosniff, Referrer-Policy, Permissions-Policy, Cross-Origin-Opener-Policy, cookie flags, CORS, version leaks and outdated headers.</li><li>Test a new Content-Security-Policy as <code>Content-Security-Policy-Report-Only</code> first, to see what it would block before it blocks anything.</li></ul>
+  <h3>Questions</h3>
+  <details><summary>My grade is low but the site works. Should I worry?</summary><p>The headers are defences that limit the damage if something else goes wrong. Start with the ones marked <strong>Fix</strong>.</p></details>
+</section>
+<!-- /help -->
 </main>
 <aside class="rail" id="rail" aria-label="About this tool"></aside>
 </div>

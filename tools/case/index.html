@@ -29,6 +29,24 @@
     </div>
     <div class="table-wrap" id="results"></div>
   </div>
+<!-- help -->
+<section class="help" id="how-to-use" aria-labelledby="how-to-use-title">
+  <h2 id="how-to-use-title">How to use</h2>
+  <ol class="help-steps"><li>Type or paste text into <strong>Text</strong>.</li><li>Every style appears below at once: UPPER CASE, lower case, Title Case, Sentence case, camelCase, PascalCase, snake_case, CONSTANT_CASE, kebab-case, Train-Case, dot.case and iNVERSE cASE.</li><li>Press <strong>Copy</strong> next to the one you need.</li></ol>
+  <h3>Example</h3>
+<p>A list of names, each line converted separately:</p>
+<pre class="help-code"><code>customer account id
+order total amount
+HTTPServerError</code></pre>
+<p><button type="button" class="try-it" data-try-target="#input" data-try-value="customer account id
+order total amount
+HTTPServerError">▶ Try it</button></p>
+  <h3>Good to know</h3>
+  <ul><li>Each line is converted on its own, so you can convert a whole list of names at once.</li><li>Words are split at spaces, punctuation, <code>_</code>, <code>-</code> and camelCase boundaries, so <code>userAccountID</code> becomes <code>user_account_id</code>.</li><li>Title Case keeps short words like "of", "and" and "the" in lower case, except at the start and end.</li></ul>
+  <h3>Questions</h3>
+  <details><summary>Which style should I use for code?</summary><p>Common conventions: camelCase for JavaScript variables, PascalCase for classes, snake_case for Python and database columns, CONSTANT_CASE for constants, kebab-case for URLs and CSS.</p></details>
+</section>
+<!-- /help -->
 </main>
 <aside class="rail" id="rail" aria-label="About this tool"></aside>
 </div>

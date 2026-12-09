@@ -43,6 +43,19 @@
     </div>
     <div class="table-wrap" id="zone-table"></div>
   </div>
+<!-- help -->
+<section class="help" id="how-to-use" aria-labelledby="how-to-use-title">
+  <h2 id="how-to-use-title">How to use</h2>
+  <ol class="help-steps"><li>Paste a Unix timestamp or a date into <strong>Timestamp or date</strong>, or press <strong>Use now</strong>.</li><li>See it in every common format: ISO 8601, your local time, UTC, seconds and milliseconds, and how long ago or ahead it is.</li><li>Under <strong>In other time zones</strong>, add any zone (for example <code>America/New_York</code>) to compare.</li></ol>
+  <h3>Example</h3>
+<pre class="help-code"><code>1700000000</code></pre>
+<p><button type="button" class="try-it" data-try-target="#input" data-try-value="1700000000">▶ Try it</button></p>
+  <h3>Good to know</h3>
+  <ul><li>Seconds, milliseconds, microseconds and nanoseconds are recognised by their length, so <code>1700000000</code> and <code>1700000000000</code> both work.</li><li>Dates like <code>2026-12-07</code>, <code>2026-12-07T14:30:00Z</code> or <code>2026-12-07 14:30</code> are accepted. A date and time without a zone is read in your local time; a date on its own means midnight UTC (the web standard).</li><li>Time zones use their official names (IANA), which handle daylight saving automatically.</li></ul>
+  <h3>Questions</h3>
+  <details><summary>Why is my log time off by some hours?</summary><p>Logs are often in UTC. Compare the UTC line with your local time line.</p></details>
+</section>
+<!-- /help -->
 </main>
 <aside class="rail" id="rail" aria-label="About this tool"></aside>
 </div>

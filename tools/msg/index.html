@@ -44,6 +44,18 @@
   <div class="panel email-preview" id="preview-panel" hidden>
     <iframe id="preview" title="Email preview" sandbox="allow-same-origin allow-modals"></iframe>
   </div>
+<!-- help -->
+<section class="help" id="how-to-use" aria-labelledby="how-to-use-title">
+  <h2 id="how-to-use-title">How to use</h2>
+  <ol class="help-steps"><li>Drop a saved email onto the box: an Outlook <code>.msg</code>, or an <code>.eml</code> from Gmail, Thunderbird, Apple Mail and most other email programs.</li><li>Read it: sender, recipients, date, subject and the message itself.</li><li>Press <strong>Save as PDF</strong>. Your browser's print window opens; choose <strong>Save as PDF</strong> as the printer.</li><li>Under <strong>Attachments</strong>, save any attached file.</li></ol>
+  <h3>Example</h3>
+<p>In Gmail, open an email, then <strong>⋮ → Download message</strong> to get an <code>.eml</code> file. In Outlook on Windows, drag an email to your desktop to get a <code>.msg</code> file.</p>
+  <h3>Good to know</h3>
+  <ul><li>The email is read on your device and never uploaded.</li><li>Remote images in the email are never loaded (they're often used to track when an email is opened); the page says how many were removed. Pictures attached to the email itself do show.</li><li>The email is shown in a locked-down frame: any scripts or forms in it are removed and can't run.</li><li>Emails attached to the email (forwarded as attachments) can be saved too.</li></ul>
+  <h3>Questions</h3>
+  <details><summary>Why do some images show as blank boxes?</summary><p>They were links to pictures on the internet, which this tool never loads, to protect your privacy.</p></details>
+</section>
+<!-- /help -->
 </main>
 <aside class="rail" id="rail" aria-label="About this tool"></aside>
 </div>

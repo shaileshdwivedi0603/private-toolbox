@@ -77,6 +77,20 @@
     </div>
     <p class="hint">For large services, record the error ratios with recording rules first and alert on those; the thresholds stay the same.</p>
   </div>
+<!-- help -->
+<section class="help" id="how-to-use" aria-labelledby="how-to-use-title">
+  <h2 id="how-to-use-title">How to use</h2>
+  <ol class="help-steps"><li>Enter the <strong>SLO target</strong> and <strong>SLO window</strong>.</li><li>Enter the <strong>current error rate</strong>, as a percentage (<code>0.5%</code>) or as errors/requests (<code>25/10000</code>), and how much budget is <strong>already used</strong>.</li><li>Read the burn rate, how long the budget lasts at this rate, and whether to page someone, open a ticket or relax.</li><li>Under <strong>Prometheus alerting rules</strong>, fill in your metric selectors and copy the ready-made rules file.</li></ol>
+  <h3>Example</h3>
+<p>2% of requests failing against a 99.9% SLO:</p>
+<pre class="help-code"><code>2%</code></pre>
+<p><button type="button" class="try-it" data-try-target="#rate" data-try-value="2%">▶ Try it</button></p>
+  <h3>Good to know</h3>
+  <ul><li>A burn rate of 1 uses exactly the whole budget over the window; 14.4 uses 2% of a 30-day budget in one hour.</li><li>The thresholds follow the multiwindow, multi-burn-rate method from the Google SRE Workbook: page at 14.4× (1 h and 5 min windows) and 6× (6 h and 30 min), open a ticket at 1× (3 days and 6 h).</li><li>Alerts fire only when both the long and the short window are over the threshold, so they start quickly and stop soon after a fix.</li></ul>
+  <h3>Questions</h3>
+  <details><summary>What should the error and total selectors be?</summary><p>Counters of failed and of all requests, for example <code>http_requests_total{job="api",code=~"5.."}</code> and <code>http_requests_total{job="api"}</code>.</p></details>
+</section>
+<!-- /help -->
 </main>
 <aside class="rail" id="rail" aria-label="About this tool"></aside>
 </div>

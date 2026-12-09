@@ -102,6 +102,11 @@ def main():
     if not update_sw.is_current():
         problems.append("sw.js: offline file list or version is out of date (run python scripts/update_sw.py)")
 
+    # Every tool has user help, and the pages carry its current text
+    import update_help
+    if not update_help.is_current():
+        problems.append("help: a page's How to use section or the Help page's tool list is out of date (run python scripts/update_help.py)")
+
     if problems:
         print("\n".join(problems))
         print(f"\n{len(problems)} problem(s)")

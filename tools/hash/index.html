@@ -40,6 +40,19 @@
     <input type="text" id="expected" class="mono" placeholder="Paste the expected hash" aria-label="Expected hash" spellcheck="false">
     <p class="status" id="verify" role="status"></p>
   </div>
+<!-- help -->
+<section class="help" id="how-to-use" aria-labelledby="how-to-use-title">
+  <h2 id="how-to-use-title">How to use</h2>
+  <ol class="help-steps"><li>Type text into <strong>Text</strong>, or drop a file onto the box (or click it) to hash the file instead.</li><li>Read its SHA-1, SHA-256, SHA-384 and SHA-512 hashes. Copy the one you need.</li><li>To check a download, paste its published checksum under <strong>Verify a checksum</strong>: the page says which hash it matches, or that it doesn't match.</li></ol>
+  <h3>Example</h3>
+<pre class="help-code"><code>hello world</code></pre>
+<p><button type="button" class="try-it" data-try-target="#text" data-try-value="hello world">▶ Try it</button></p>
+  <h3>Good to know</h3>
+  <ul><li>Files of any size are hashed on your device with the browser's built-in Web Crypto; they're never uploaded.</li><li>Upper and lower case checksums are treated the same.</li><li>SHA-1 is shown for checking old checksums, but it's no longer safe against deliberate tampering. Prefer SHA-256.</li><li>MD5 isn't offered, because it's broken for security uses.</li></ul>
+  <h3>Questions</h3>
+  <details><summary>Can I hash a password with this?</summary><p>Plain SHA hashes are too fast for storing passwords; servers should use bcrypt, scrypt or Argon2. This tool is for checksums and fingerprints.</p></details>
+</section>
+<!-- /help -->
 </main>
 <aside class="rail" id="rail" aria-label="About this tool"></aside>
 </div>

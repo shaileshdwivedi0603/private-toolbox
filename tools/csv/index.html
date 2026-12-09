@@ -50,6 +50,24 @@
       </div>
     </div>
   </div>
+<!-- help -->
+<section class="help" id="how-to-use" aria-labelledby="how-to-use-title">
+  <h2 id="how-to-use-title">How to use</h2>
+  <ol class="help-steps"><li>Paste CSV (or cells copied from Excel or Google Sheets) or a JSON list into <strong>Input</strong>, or use <strong>Open file…</strong>.</li><li>Press <strong>CSV → JSON</strong> or <strong>JSON → CSV</strong>.</li><li>Copy the result, or <strong>Download</strong> it as a file.</li></ol>
+  <h3>Example</h3>
+<pre class="help-code"><code>name,city,age
+Asha,Pune,31
+Ravi,Delhi,28</code></pre>
+<p><button type="button" class="try-it" data-try-target="#input" data-try-value="name,city,age
+Asha,Pune,31
+Ravi,Delhi,28" data-try-then="#to-json">▶ Try it</button></p>
+  <h3>Good to know</h3>
+  <ul><li>The delimiter (comma, tab, semicolon or pipe) is detected automatically; choose one under <strong>Delimiter</strong> if needed.</li><li><strong>First row is the header</strong> turns each row into an object with those names. Untick it to get a list of rows instead.</li><li><strong>Numbers and true/false as values</strong> turns <code>31</code> into a number. Values like <code>007</code> or phone numbers keep their leading zeros as text.</li><li>Nested JSON objects become columns such as <code>address.city</code>; lists inside a row are written as JSON text.</li><li>Quoted fields with commas or line breaks inside are handled correctly.</li></ul>
+  <h3>Questions</h3>
+  <details><summary>My Excel file isn't accepted. What do I do?</summary><p>Save it as CSV from Excel (File → Save as → CSV), or copy the cells and paste them.</p></details>
+  <details><summary>Why are some columns empty in the CSV?</summary><p>Rows that don't have a key get an empty cell, so every row has the same columns.</p></details>
+</section>
+<!-- /help -->
 </main>
 <aside class="rail" id="rail" aria-label="About this tool"></aside>
 </div>

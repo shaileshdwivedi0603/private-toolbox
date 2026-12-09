@@ -43,6 +43,7 @@ function header() {
       el("nav", { class: "header-nav", id: "site-nav", "aria-label": "Site" },
         networkMeter(`${root}privacy/#verify`),
         el("a", { href: root, "aria-current": isHome ? "page" : null }, "All tools"),
+        el("a", { href: `${root}help/`, "aria-current": here("/help/") }, "Help"),
         el("a", { href: `${root}privacy/`, "aria-current": here("/privacy/") }, "Privacy"),
         el("a", { href: `${root}feedback/`, "aria-current": here("/feedback/") }, "Feedback"),
         install.button,
@@ -63,6 +64,7 @@ function footer() {
         el("a", { href: `${root}privacy/` }, "How this is enforced"), "."),
       el("p", {}, `© ${new Date().getFullYear()} `, el("a", { href: SITE.authorUrl, rel: "noopener" }, SITE.author),
         " · Free to use, no sign-up · ", el("a", { href: SITE.sourceUrl, rel: "noopener" }, "Open source (MIT)"),
+        " · ", el("a", { href: `${root}help/` }, "Help"),
         " · ", el("a", { href: `${root}feedback/` }, "Feedback"))));
 }
 
@@ -110,7 +112,28 @@ if (heading && root !== "./") {
   heading.before(el("nav", { class: "crumbs", "aria-label": "Breadcrumb" },
     el("a", { href: root }, "← All tools"), category ? el("span", {}, ` / ${category}`) : null));
   if (tool) heading.prepend(el("span", { class: "title-icon", "aria-hidden": "true" }, tool.icon));
+  if (document.getElementById("how-to-use")) {
+    document.querySelector(".crumbs").append(el("a", { class: "help-jump", href: "#how-to-use" }, "How to use ↓"));
+  }
 }
+
+// "Try it" buttons in the help fill the tool with an example (and press a
+// button if the example says so). Several targets are separated by | and
+// their values by a line "~~~".
+document.addEventListener("click", (e) => {
+  const button = e.target.closest("[data-try-target]");
+  if (!button) return;
+  const targets = button.dataset.tryTarget.split("|").map((s) => document.querySelector(s));
+  const values = button.dataset.tryValue.split("\n~~~\n");
+  targets.forEach((target, i) => {
+    if (!target) return;
+    target.value = values[i] ?? "";
+    target.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  if (button.dataset.tryThen) document.querySelector(button.dataset.tryThen)?.click();
+  targets[0]?.scrollIntoView({ behavior: "smooth", block: "center" });
+  targets[0]?.focus({ preventScroll: true });
+});
 const banner = document.getElementById("slot-banner");
 if (banner) banner.append(bannerSlot());
 const rail = document.getElementById("rail");

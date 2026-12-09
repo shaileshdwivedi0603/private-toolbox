@@ -32,6 +32,19 @@
     <h2>Ports <span class="hint" id="port-count"></span></h2>
     <div class="table-wrap" id="ports"></div>
   </div>
+<!-- help -->
+<section class="help" id="how-to-use" aria-labelledby="how-to-use-title">
+  <h2 id="how-to-use-title">How to use</h2>
+  <ol class="help-steps"><li>Type into <strong>Search</strong>: a code (<code>504</code>), part of one (<code>5</code> lists every 5xx), a word (<code>timeout</code>, <code>rate limit</code>), a port (<code>6443</code>) or a service (<code>redis</code>).</li><li>Read what each status code means, and whether a client should retry it.</li><li>The ports table lists the protocol and the service that usually uses each port.</li></ol>
+  <h3>Example</h3>
+<pre class="help-code"><code>gateway</code></pre>
+<p><button type="button" class="try-it" data-try-target="#q" data-try-value="gateway">▶ Try it</button></p>
+  <h3>Good to know</h3>
+  <ul><li>"Retry? Yes, with backoff" means retrying after a growing pause is safe, as for 429, 502, 503 and 504. Respect a <code>Retry-After</code> header when there is one.</li><li>Non-standard codes you'll meet in practice are included, such as nginx's 499 and Cloudflare's 520-526.</li><li>Port numbers are conventions, not rules: a service can run on any port.</li></ul>
+  <h3>Questions</h3>
+  <details><summary>What's the difference between 502 and 504?</summary><p>502: the proxy or load balancer got a bad answer from the app behind it (often crashed or restarting). 504: it waited and got no answer in time.</p></details>
+</section>
+<!-- /help -->
 </main>
 <aside class="rail" id="rail" aria-label="About this tool"></aside>
 </div>

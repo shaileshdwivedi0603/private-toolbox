@@ -39,6 +39,20 @@
     </div>
     <p class="status" id="check-status" role="status"></p>
   </div>
+<!-- help -->
+<section class="help" id="how-to-use" aria-labelledby="how-to-use-title">
+  <h2 id="how-to-use-title">How to use</h2>
+  <ol class="help-steps"><li>Type an IPv4 block such as <code>10.0.0.0/16</code> into <strong>CIDR block</strong>. An address with a mask (<code>10.20.30.40 255.255.240.0</code>) or a single address also works.</li><li>Read the network and broadcast addresses, subnet mask, wildcard, first and last usable host, and how many addresses it holds.</li><li>Under <strong>Is an address in this block?</strong>, type an address to check whether it's inside.</li></ol>
+  <h3>Example</h3>
+<pre class="help-code"><code>192.168.10.77/26</code></pre>
+<p><button type="button" class="try-it" data-try-target="#input" data-try-value="192.168.10.77/26">▶ Try it</button></p>
+  <h3>Good to know</h3>
+  <ul><li>A <code>/31</code> has 2 usable addresses (point-to-point links) and a <code>/32</code> is a single host.</li><li>If you type an address that isn't the start of the block (like <code>192.168.10.77/26</code>), it shows the real network it belongs to.</li><li>The type line says whether the block is private (RFC 1918), public, loopback, link-local and so on.</li><li>IPv6 isn't supported yet.</li></ul>
+  <h3>Questions</h3>
+  <details><summary>How many hosts fit in a /24?</summary><p>256 addresses, of which 254 are usable: the first is the network address and the last is the broadcast address.</p></details>
+  <details><summary>What's a wildcard mask?</summary><p>The inverse of the subnet mask, used by Cisco access lists and some firewalls.</p></details>
+</section>
+<!-- /help -->
 </main>
 <aside class="rail" id="rail" aria-label="About this tool"></aside>
 </div>

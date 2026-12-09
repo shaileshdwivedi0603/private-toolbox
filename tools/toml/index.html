@@ -50,6 +50,32 @@ path = "src/main.rs"
       </div>
     </div>
   </div>
+<!-- help -->
+<section class="help" id="how-to-use" aria-labelledby="how-to-use-title">
+  <h2 id="how-to-use-title">How to use</h2>
+  <ol class="help-steps"><li>Paste TOML (or JSON) into <strong>Input</strong>.</li><li>Press <strong>TOML → JSON</strong> or <strong>JSON → TOML</strong>.</li><li>Copy or download the result.</li></ol>
+  <h3>Example</h3>
+<p>A <code>pyproject.toml</code> section:</p>
+<pre class="help-code"><code>[project]
+name = &quot;offgrid&quot;
+version = &quot;1.2.0&quot;
+dependencies = [&quot;requests&gt;=2.31&quot;, &quot;rich&quot;]
+
+[tool.black]
+line-length = 100</code></pre>
+<p><button type="button" class="try-it" data-try-target="#input" data-try-value="[project]
+name = &quot;offgrid&quot;
+version = &quot;1.2.0&quot;
+dependencies = [&quot;requests&gt;=2.31&quot;, &quot;rich&quot;]
+
+[tool.black]
+line-length = 100" data-try-then="#to-json">▶ Try it</button></p>
+  <h3>Good to know</h3>
+  <ul><li>Follows TOML 1.0: tables, arrays of tables (<code>[[bin]]</code>), inline tables, dotted keys, multi-line strings, and hex, octal and binary numbers.</li><li>Invalid TOML is reported with its line, for example a key set twice or a string without quotes.</li><li>Dates and times stay as text in JSON, because JSON has no date type.</li><li>JSON <code>null</code> can't be written as TOML (TOML has no null), so the converter says which key to fix.</li></ul>
+  <h3>Questions</h3>
+  <details><summary>Why is a big number shown in quotes?</summary><p>Integers larger than JavaScript can hold exactly (above 9,007,199,254,740,991) are kept as text so no digits are lost.</p></details>
+</section>
+<!-- /help -->
 </main>
 <aside class="rail" id="rail" aria-label="About this tool"></aside>
 </div>

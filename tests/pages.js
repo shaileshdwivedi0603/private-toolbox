@@ -69,7 +69,7 @@ async function expectNoNetwork(page) {
 }
 
 // ---------- every page loads cleanly ----------
-for (const path of ["../", "../privacy/", "../feedback/", ...TOOLS.map((t) => `../tools/${t.slug}/`)]) {
+for (const path of ["../", "../privacy/", "../feedback/", "../help/", ...TOOLS.map((t) => `../tools/${t.slug}/`)]) {
   test(`page loads cleanly: ${path.replace("../", "/")}`, async () => {
     const page = await open(path);
     await sleep(150);
@@ -77,6 +77,7 @@ for (const path of ["../", "../privacy/", "../feedback/", ...TOOLS.map((t) => `.
       throw new Error("missing the connect-src 'none' policy");
     }
     if (!page.$("h1")) throw new Error("no heading");
+    if (path.includes("/tools/") && (!page.$("#how-to-use .help-steps li") || !page.$(".crumbs .help-jump"))) throw new Error("no How to use section");
     close(page);
   });
 }
@@ -693,6 +694,47 @@ test("markdown: renders safely, with no network requests", async () => {
   await waitFor(() => text(p, "#preview").includes("remote"), "the new preview");
   if (p.$("#preview a") || p.$("#preview img")) throw new Error("unsafe link or remote image rendered");
   await expectNoNetwork(p);
+  close(p);
+});
+
+// ---------- user help ----------
+test("help: Try it fills the tool (one field, and two fields plus a button)", async () => {
+  const c = await open("../tools/cron/");
+  c.$("#how-to-use .try-it").click();
+  if (c.$("#expr").value !== "*/15 9-17 * * 1-5" || !text(c, "#description").startsWith("Every 15 minutes")) throw new Error(text(c, "#description"));
+  close(c);
+  const d = await open("../tools/diff/");
+  d.$("#how-to-use .try-it").click();
+  if (!d.$("#left").value.startsWith("replicas: 2") || !d.$("#right").value.startsWith("replicas: 3") || !text(d, "#status").startsWith("2 lines added, 2 removed")) {
+    throw new Error(text(d, "#status"));
+  }
+  close(d);
+});
+
+test("help: every Try it example fills its tool without errors", async () => {
+  let tried = 0;
+  for (const t of TOOLS) {
+    const p = await open(`../tools/${t.slug}/`);
+    for (const button of p.doc.querySelectorAll("#how-to-use .try-it")) {
+      button.click();
+      await sleep(400); // tools that wait for typing to pause (debounce) update after this
+      const [first] = button.dataset.tryTarget.split("|");
+      const expected = button.dataset.tryValue.split("\n~~~\n")[0];
+      if (p.$(first).value !== expected) throw new Error(`${t.slug}: ${first} wasn't filled`);
+      // (the burn-rate example is meant to show a red "page someone now" alert)
+      if (t.slug !== "burn-rate" && p.$(".status.error:not(:empty)")) throw new Error(`${t.slug}: the example shows an error: ${p.$(".status.error").textContent}`);
+      tried++;
+    }
+    close(p); // fails on any CSP violation or script error
+  }
+  if (tried < 25) throw new Error(`only ${tried} examples found`);
+});
+
+test("help page: guides and a link to every tool's How to use", async () => {
+  const p = await open("../help/");
+  const links = [...p.doc.querySelectorAll(".help-tools a")].map((a) => a.getAttribute("href"));
+  if (links.length !== TOOLS.length || !links.every((h) => h.endsWith("/#how-to-use"))) throw new Error(`${links.length} tool links`);
+  if (!p.$('.header-nav a[href$="help/"]')) throw new Error("no Help link in the header");
   close(p);
 });
 

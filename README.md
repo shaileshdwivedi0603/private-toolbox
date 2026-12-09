@@ -49,13 +49,15 @@ python scripts/serve.py          # http://127.0.0.1:8090/
 python scripts/check_site.py     # static checks: same strict policy on every page, no inline code,
                                  # no third-party URLs, no network APIs, registry matches the files,
                                  # offline file list up to date
-python scripts/run_tests.py      # 168 browser tests in headless Edge/Chrome, plus the network
+python scripts/run_tests.py      # 172 browser tests in headless Edge/Chrome, plus the network
                                  # counter on real top-level pages
 ```
 
 `run_tests.py` runs the unit tests for the logic (cron in five formats, CIDR, diff, SLO and burn rates, security headers, Kubernetes checks, CSV, IDs, passwords, text, number bases, units, colors, PDF stamping, XML, SQL, TOML, JSONPath, JSON Schema, Markdown, JWT, encoding, timestamps, page ranges, paste detection) and then opens every page and uses each tool: it really merges and splits PDFs, converts an image, generates QR downloads, hands pasted text to a tool, checks the offline copy, and checks that a runaway regex is stopped. Every page must load with **zero CSP violations and zero errors**, and the network counter must still read **0 sent · 0 blocked** after real use.
 
-After changing any page or asset, run `python scripts/update_sw.py` to refresh the offline file list (`check_site.py` reminds you). `python scripts/make_icons.py [LETTERS]` redraws and embeds the app icons, for example after a rename.
+After changing any page or asset, run `python scripts/update_sw.py` to refresh the offline file list (`check_site.py` reminds you).
+
+**User help** lives in `docs/help/<tool>.md` (Steps, Example with optional "Try it" buttons, Good to know, Questions; the format is described at the top of `scripts/update_help.py`). After editing it, or adding a tool, run `python scripts/update_help.py`: it writes the help into each tool page as plain HTML (readable without JavaScript and by search engines) and the tool list into the Help page. `check_site.py` fails if a tool has no help or a page is out of date, and a test clicks every "Try it" example. `python scripts/make_icons.py [LETTERS]` redraws and embeds the app icons, for example after a rename.
 
 `tests/mobile.html` shows pages side by side at phone width (375 px).
 
@@ -63,6 +65,8 @@ After changing any page or asset, run `python scripts/update_sw.py` to refresh t
 
 ```
 index.html                 home page: search + catalogue
+help/                      the Help page: finding tools, files, offline use, shortcuts, troubleshooting
+docs/help/<slug>.md        each tool's How to use text (copied into its page by scripts/update_help.py)
 privacy/                   how the privacy guarantee is enforced
 feedback/                  bug reports and tool requests, by email or GitHub (no form: the site sends nothing)
 .github/ISSUE_TEMPLATE/    bug report and tool request templates

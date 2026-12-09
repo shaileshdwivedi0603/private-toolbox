@@ -45,6 +45,24 @@
     <pre class="out" id="highlight" aria-live="polite"></pre>
     <div class="table-wrap" id="groups"></div>
   </div>
+<!-- help -->
+<section class="help" id="how-to-use" aria-labelledby="how-to-use-title">
+  <h2 id="how-to-use-title">How to use</h2>
+  <ol class="help-steps"><li>Type a regular expression into <strong>Pattern</strong> (without slashes).</li><li>Choose flags: <strong>g</strong> (all matches), <strong>i</strong> (ignore case), <strong>m</strong> (^ and $ match each line), <strong>s</strong> (. matches new lines), <strong>u</strong> (Unicode).</li><li>Paste the text to search into <strong>Test text</strong>. Matches are highlighted as you type.</li><li>The <strong>Matches</strong> table shows each match and its capture groups.</li></ol>
+  <h3>Example</h3>
+<p>Find dates written as 2026-12-07 and capture year, month and day:</p>
+<pre class="help-code"><code>(\d{4})-(\d{2})-(\d{2})</code></pre>
+<pre class="help-code"><code>Released 2026-12-07, patched 2026-12-15.</code></pre>
+<p><button type="button" class="try-it" data-try-target="#pattern|#text" data-try-value="(\d{4})-(\d{2})-(\d{2})
+~~~
+Released 2026-12-07, patched 2026-12-15.">▶ Try it</button></p>
+  <h3>Good to know</h3>
+  <ul><li>It uses JavaScript's regular expressions, the same as browsers and Node.js. Other languages (Python, Java, Go) are mostly the same but differ in some details.</li><li>A pattern that takes too long (catastrophic backtracking, such as <code>^(a+)+$</code>) is stopped after a moment instead of freezing the page.</li><li>Named groups like <code>(?&lt;year&gt;\d{4})</code> show their names in the table.</li></ul>
+  <h3>Questions</h3>
+  <details><summary>Why does my pattern match only once?</summary><p>Turn on the <strong>g</strong> flag to find every match.</p></details>
+  <details><summary>Do I need to escape slashes?</summary><p>No. Type the pattern as it is: slashes are only needed inside JavaScript code.</p></details>
+</section>
+<!-- /help -->
 </main>
 <aside class="rail" id="rail" aria-label="About this tool"></aside>
 </div>

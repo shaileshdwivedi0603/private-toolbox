@@ -37,6 +37,20 @@
       </div>
     </div>
   </div>
+<!-- help -->
+<section class="help" id="how-to-use" aria-labelledby="how-to-use-title">
+  <h2 id="how-to-use-title">How to use</h2>
+  <ol class="help-steps"><li>Paste the schema into <strong>Schema</strong> and the JSON to check into <strong>Data</strong>. A sample of each is filled in to start.</li><li>The result updates as you type: <strong>Valid</strong>, or a table of problems.</li><li>Each problem shows <strong>where</strong> it is (a JSON pointer like <code>/roles/1</code>), what's wrong, and which rule failed.</li></ol>
+  <h3>Example</h3>
+<p>Fix the sample data so it passes:</p>
+<pre class="help-code"><code>{&quot;id&quot;: 7, &quot;email&quot;: &quot;asha@example.com&quot;, &quot;roles&quot;: [&quot;admin&quot;, &quot;viewer&quot;]}</code></pre>
+<p><button type="button" class="try-it" data-try-target="#data" data-try-value="{&quot;id&quot;: 7, &quot;email&quot;: &quot;asha@example.com&quot;, &quot;roles&quot;: [&quot;admin&quot;, &quot;viewer&quot;]}">▶ Try it</button></p>
+  <h3>Good to know</h3>
+  <ul><li>Supports drafts 4, 6, 7, 2019-09 and 2020-12: types, required properties, enums, ranges, string lengths, patterns, array rules, <code>allOf</code>/<code>anyOf</code>/<code>oneOf</code>/<code>not</code>, <code>if</code>/<code>then</code>/<code>else</code>, and <code>$ref</code> within the schema.</li><li><strong>Check formats</strong> also checks <code>email</code>, <code>date-time</code>, <code>date</code>, <code>uuid</code>, <code>ipv4</code>, <code>uri</code> and others.</li><li><code>$ref</code> to another file or URL isn't followed, because that would mean fetching it. Paste everything into one schema using <code>$defs</code>.</li><li><code>unevaluatedProperties</code> and <code>unevaluatedItems</code> aren't checked yet; the page says so when a schema uses them.</li></ul>
+  <h3>Questions</h3>
+  <details><summary>What's the difference from the JSON Formatter?</summary><p>The <a href="../../tools/json/">JSON Formatter</a> checks that text is valid JSON. This tool checks that valid JSON has the right shape: required fields, types and allowed values.</p></details>
+</section>
+<!-- /help -->
 </main>
 <aside class="rail" id="rail" aria-label="About this tool"></aside>
 </div>

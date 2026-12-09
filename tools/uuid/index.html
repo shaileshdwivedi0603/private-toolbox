@@ -53,6 +53,20 @@
     <p class="status" id="inspect-status" role="status"></p>
     <div id="inspect-result"></div>
   </div>
+<!-- help -->
+<section class="help" id="how-to-use" aria-labelledby="how-to-use-title">
+  <h2 id="how-to-use-title">How to use</h2>
+  <ol class="help-steps"><li>Choose <strong>UUID v4</strong>, <strong>UUID v7</strong> or <strong>ULID</strong>, and <strong>How many</strong> (up to 1,000).</li><li>They appear in <strong>Result</strong>; press <strong>Generate</strong> for new ones. Tick <strong>Upper case</strong> or <strong>No hyphens</strong> to change the format.</li><li><strong>Copy</strong> them, or <strong>Download .txt</strong>.</li><li>To read an existing ID, paste it under <strong>Decode a UUID or ULID</strong> to see its type, version and (for v1, v6, v7 and ULIDs) when it was created.</li></ol>
+  <h3>Example</h3>
+<p>Decode a version 7 UUID:</p>
+<pre class="help-code"><code>017F22E2-79B0-7CC3-98C4-DC0C0C07398F</code></pre>
+<p><button type="button" class="try-it" data-try-target="#inspect" data-try-value="017F22E2-79B0-7CC3-98C4-DC0C0C07398F">▶ Try it</button></p>
+  <h3>Good to know</h3>
+  <ul><li><strong>v4</strong> is fully random, the usual choice.</li><li><strong>v7</strong> and <strong>ULID</strong> begin with the time they were made, so they sort in creation order. That keeps database indexes fast and makes them good primary keys.</li><li>All of them come from your browser's cryptographic random number generator.</li></ul>
+  <h3>Questions</h3>
+  <details><summary>Can two UUIDs ever be the same?</summary><p>In practice no: a v4 UUID has 122 random bits, so a clash is far less likely than a hardware fault.</p></details>
+</section>
+<!-- /help -->
 </main>
 <aside class="rail" id="rail" aria-label="About this tool"></aside>
 </div>

@@ -51,6 +51,19 @@
     <p class="status" id="budget-status" role="status"></p>
     <div id="budget"></div>
   </div>
+<!-- help -->
+<section class="help" id="how-to-use" aria-labelledby="how-to-use-title">
+  <h2 id="how-to-use-title">How to use</h2>
+  <ol class="help-steps"><li>Type an availability target (like <code>99.9</code>), or click one of the common targets.</li><li>The table shows how much downtime that allows per day, week, 30 days, quarter and year.</li><li>Under <strong>Error budget</strong>, choose the SLO window and type the downtime so far (like <code>25m</code> or <code>1h 30m</code>) to see how much budget is left.</li></ol>
+  <h3>Example</h3>
+<pre class="help-code"><code>99.95</code></pre>
+<p><button type="button" class="try-it" data-try-target="#target" data-try-value="99.95">▶ Try it</button></p>
+  <h3>Good to know</h3>
+  <ul><li>99.9% ("three nines") allows about 43 minutes of downtime in 30 days; 99.99% about 4 minutes.</li><li>Downtime can be written as <code>90s</code>, <code>25m</code>, <code>1h 30m</code> or <code>2d 4h</code>; a plain number means minutes.</li><li>When the budget is used up, the SLO is breached for that window.</li></ul>
+  <h3>Questions</h3>
+  <details><summary>How fast is my budget being used?</summary><p>Use the <a href="../../tools/burn-rate/">SLO Burn Rate &amp; Alert Calculator</a> for burn rates and alert thresholds.</p></details>
+</section>
+<!-- /help -->
 </main>
 <aside class="rail" id="rail" aria-label="About this tool"></aside>
 </div>

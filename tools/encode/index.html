@@ -49,6 +49,19 @@
       </div>
     </div>
   </div>
+<!-- help -->
+<section class="help" id="how-to-use" aria-labelledby="how-to-use-title">
+  <h2 id="how-to-use-title">How to use</h2>
+  <ol class="help-steps"><li>Choose the encoding: <strong>Base64</strong>, <strong>Base64URL</strong>, <strong>URL</strong> or <strong>HTML entities</strong>.</li><li>Paste text into <strong>Input</strong>.</li><li>Press <strong>Encode ↓</strong> or <strong>Decode ↓</strong>.</li><li><strong>↑ Use output as input</strong> sends the result back up, to decode again or chain steps.</li></ol>
+  <h3>Example</h3>
+<pre class="help-code"><code>héllo world &amp; friends 👋</code></pre>
+<p><button type="button" class="try-it" data-try-target="#input" data-try-value="héllo world &amp; friends 👋" data-try-then="#encode">▶ Try it</button></p>
+  <h3>Good to know</h3>
+  <ul><li>Text is treated as UTF-8, so accents, Indian scripts and emoji survive the round trip.</li><li>Base64URL is the variant used in JWTs and URLs: <code>-</code> and <code>_</code> instead of <code>+</code> and <code>/</code>, and no <code>=</code> padding.</li><li>URL encoding turns spaces and symbols into <code>%20</code>-style codes, as needed in query strings.</li><li>HTML entities make text safe to show inside HTML (<code>&lt;</code> becomes <code>&amp;lt;</code>).</li></ul>
+  <h3>Questions</h3>
+  <details><summary>Is Base64 encryption?</summary><p>No. Anyone can decode it; it only makes binary data safe to send as text. Don't use it to hide passwords.</p></details>
+</section>
+<!-- /help -->
 </main>
 <aside class="rail" id="rail" aria-label="About this tool"></aside>
 </div>

@@ -48,6 +48,21 @@
       </div>
     </div>
   </div>
+<!-- help -->
+<section class="help" id="how-to-use" aria-labelledby="how-to-use-title">
+  <h2 id="how-to-use-title">How to use</h2>
+  <ol class="help-steps"><li>Paste JSON (or YAML) into <strong>Input</strong>.</li><li>Press <strong>Format</strong> to indent it, or <strong>Minify</strong> to put it on one line. Tick <strong>Sort keys</strong> to order every object's keys alphabetically.</li><li>To convert, press <strong>JSON → YAML</strong> or <strong>YAML → JSON</strong>.</li><li>Use <strong>Copy</strong> or <strong>Download</strong> above the output.</li></ol>
+  <h3>Example</h3>
+<p>A one-line API response, formatted:</p>
+<pre class="help-code"><code>{&quot;id&quot;:42,&quot;name&quot;:&quot;Asha&quot;,&quot;roles&quot;:[&quot;admin&quot;,&quot;editor&quot;],&quot;active&quot;:true}</code></pre>
+<p><button type="button" class="try-it" data-try-target="#input" data-try-value="{&quot;id&quot;:42,&quot;name&quot;:&quot;Asha&quot;,&quot;roles&quot;:[&quot;admin&quot;,&quot;editor&quot;],&quot;active&quot;:true}" data-try-then="#format">▶ Try it</button></p>
+  <h3>Good to know</h3>
+  <ul><li>If the JSON is invalid, the message shows the line and column of the first problem, for example a trailing comma or a missing quote.</li><li>Choose 2 spaces, 4 spaces or tabs with <strong>Indent</strong>.</li><li>YAML anchors and aliases are read; comments in YAML are dropped when converting, because JSON has no comments. For files with several YAML documents (separated by <code>---</code>), convert one at a time.</li><li>Tokens, keys and customer data are safe to paste: nothing leaves this page, and there are no "save" or "share" links that could leak them.</li></ul>
+  <h3>Questions</h3>
+  <details><summary>Why does my JSON say "Unexpected token"?</summary><p>JSON is stricter than JavaScript: keys and strings need double quotes, and a comma after the last item isn't allowed. The error's line and column point at the spot.</p></details>
+  <details><summary>Can it check my JSON against a schema?</summary><p>Yes, with the <a href="../../tools/json-schema/">JSON Schema Validator</a>.</p></details>
+</section>
+<!-- /help -->
 </main>
 <aside class="rail" id="rail" aria-label="About this tool"></aside>
 </div>

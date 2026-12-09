@@ -62,6 +62,17 @@
     </div>
     <p class="hint">32 bytes suits HMAC signing keys (for example JWT HS256), session secrets and API tokens. The same from a terminal: <code>openssl rand -hex 32</code>.</p>
   </div>
+<!-- help -->
+<section class="help" id="how-to-use" aria-labelledby="how-to-use-title">
+  <h2 id="how-to-use-title">How to use</h2>
+  <ol class="help-steps"><li>Set the <strong>Length</strong> with the slider and tick the kinds of characters to use.</li><li>A password is made at once; press <strong>New password</strong> for another, and <strong>Copy</strong> to copy it.</li><li>The line below rates its strength and estimates how long it would take to guess.</li><li>For API keys and signing secrets, use <strong>Secret key</strong>: pick a size and a format (Hex, Base64 or Base64URL).</li></ol>
+  <h3>Good to know</h3>
+  <ul><li>Everything comes from your browser's cryptographic random number generator, and every character is picked without bias.</li><li>Each chosen kind of character appears at least once.</li><li><strong>Avoid look-alikes</strong> leaves out characters that are easy to misread (I, l, 1, O, 0, o), which helps when a password is typed by hand.</li><li>20 characters from all four sets is about 130 bits of randomness, far beyond what can be guessed.</li><li>Nothing is saved: once you leave the page, the passwords are gone. Store them in a password manager.</li></ul>
+  <h3>Questions</h3>
+  <details><summary>How long should a password be?</summary><p>For anything important, at least 16 random characters, unique to each site. A password manager makes that easy.</p></details>
+  <details><summary>What size should an API secret be?</summary><p>32 bytes (256 bits) suits signing keys (such as JWT HS256), session secrets and API tokens.</p></details>
+</section>
+<!-- /help -->
 </main>
 <aside class="rail" id="rail" aria-label="About this tool"></aside>
 </div>

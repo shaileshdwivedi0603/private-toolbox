@@ -33,6 +33,20 @@
   </div>
 
   <div id="result"></div>
+<!-- help -->
+<section class="help" id="how-to-use" aria-labelledby="how-to-use-title">
+  <h2 id="how-to-use-title">How to use</h2>
+  <ol class="help-steps"><li>Paste a JSON Web Token into <strong>Token</strong> (a leading <code>Bearer </code> is fine).</li><li>Read the decoded header and payload (the claims).</li><li>The status line says whether the token has expired, and when it was issued and expires, in your local time.</li></ol>
+  <h3>Example</h3>
+<p>A sample token (not a real credential):</p>
+<pre class="help-code"><code>eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0IiwibmFtZSI6IkFzaGEiLCJyb2xlIjoiYWRtaW4iLCJpYXQiOjE3MDAwMDAwMDAsImV4cCI6MTcwMDAwMzYwMH0.c2lnbmF0dXJl</code></pre>
+<p><button type="button" class="try-it" data-try-target="#token" data-try-value="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0IiwibmFtZSI6IkFzaGEiLCJyb2xlIjoiYWRtaW4iLCJpYXQiOjE3MDAwMDAwMDAsImV4cCI6MTcwMDAwMzYwMH0.c2lnbmF0dXJl">▶ Try it</button></p>
+  <h3>Good to know</h3>
+  <ul><li>Decoding isn't verifying: anyone can read a JWT, and this tool doesn't check the signature. Your server must verify it with the right key.</li><li>Tokens are credentials. Decoding happens on this page only, and there's no share link, so a token can't leak from here. Still avoid pasting live production tokens anywhere you don't need to.</li><li>Encrypted tokens (JWE, five parts) can't be read without the key, and the page says so.</li></ul>
+  <h3>Questions</h3>
+  <details><summary>What do iat, exp and nbf mean?</summary><p>Issued at, expires at and not valid before, as Unix timestamps. The <a href="../../tools/timestamp/">Timestamp Converter</a> shows them as dates.</p></details>
+</section>
+<!-- /help -->
 </main>
 <aside class="rail" id="rail" aria-label="About this tool"></aside>
 </div>

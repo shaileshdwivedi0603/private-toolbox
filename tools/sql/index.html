@@ -43,6 +43,19 @@
       </div>
     </div>
   </div>
+<!-- help -->
+<section class="help" id="how-to-use" aria-labelledby="how-to-use-title">
+  <h2 id="how-to-use-title">How to use</h2>
+  <ol class="help-steps"><li>Paste a query into <strong>SQL</strong>. It's formatted as you type.</li><li>Choose the indentation, and whether keywords are UPPER CASE.</li><li><strong>One line</strong> squeezes the query onto a single line (comments become <code>/* … */</code> so nothing breaks).</li><li><strong>Copy</strong> the result.</li></ol>
+  <h3>Example</h3>
+<pre class="help-code"><code>select o.id, c.name, sum(i.qty * i.price) as total from orders o join customers c on c.id = o.customer_id join items i on i.order_id = o.id where o.status = &#x27;paid&#x27; group by o.id, c.name order by total desc;</code></pre>
+<p><button type="button" class="try-it" data-try-target="#input" data-try-value="select o.id, c.name, sum(i.qty * i.price) as total from orders o join customers c on c.id = o.customer_id join items i on i.order_id = o.id where o.status = &#x27;paid&#x27; group by o.id, c.name order by total desc;">▶ Try it</button></p>
+  <h3>Good to know</h3>
+  <ul><li>Works with PostgreSQL, MySQL, SQL Server, SQLite, BigQuery and most other dialects.</li><li>Only spacing and keyword case change. Strings, quoted names and comments are copied exactly, so the query does the same thing.</li><li>Each clause (SELECT, FROM, WHERE…) starts a new line, with one item per line in lists; subqueries are indented.</li><li>Several statements separated by <code>;</code> are formatted one after another.</li></ul>
+  <h3>Questions</h3>
+  <details><summary>Does it check that my SQL is correct?</summary><p>No. It formats whatever you paste; only your database can tell whether the query is valid.</p></details>
+</section>
+<!-- /help -->
 </main>
 <aside class="rail" id="rail" aria-label="About this tool"></aside>
 </div>

@@ -43,6 +43,32 @@
     <p class="status" id="status" role="status"></p>
     <div id="result"></div>
   </div>
+<!-- help -->
+<section class="help" id="how-to-use" aria-labelledby="how-to-use-title">
+  <h2 id="how-to-use-title">How to use</h2>
+  <ol class="help-steps"><li>Paste the older version into <strong>Original</strong> and the newer one into <strong>Changed</strong>.</li><li>Press <strong>Compare</strong>.</li><li>Added lines are green, removed lines red. The summary counts both.</li><li>Tick <strong>Ignore whitespace</strong> to skip spacing-only changes, or <strong>Show only changes</strong> to hide the lines that match.</li></ol>
+  <h3>Example</h3>
+<p>Two versions of a config file:</p>
+<pre class="help-code"><code>replicas: 2
+image: web:1.4
+port: 8080</code></pre>
+<pre class="help-code"><code>replicas: 3
+image: web:1.5
+port: 8080</code></pre>
+<p><button type="button" class="try-it" data-try-target="#left|#right" data-try-value="replicas: 2
+image: web:1.4
+port: 8080
+~~~
+replicas: 3
+image: web:1.5
+port: 8080" data-try-then="#compare">▶ Try it</button></p>
+  <h3>Good to know</h3>
+  <ul><li>It compares line by line, which suits configs, code, logs and lists.</li><li><strong>Swap sides</strong> exchanges the two texts.</li><li>Nothing is uploaded, so it's safe for private configs and documents.</li></ul>
+  <h3>Questions</h3>
+  <details><summary>Can I compare two files?</summary><p>Open each file in a text editor, copy its contents, and paste them into the two boxes.</p></details>
+  <details><summary>Why is a whole line marked when I changed one word?</summary><p>The comparison works on whole lines: a line with any change counts as removed and re-added.</p></details>
+</section>
+<!-- /help -->
 </main>
 <aside class="rail" id="rail" aria-label="About this tool"></aside>
 </div>

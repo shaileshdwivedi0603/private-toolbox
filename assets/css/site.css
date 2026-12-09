@@ -477,3 +477,33 @@ textarea.tall { min-height: 460px; }
 .page-thumb figcaption { font-size: .82rem; color: var(--muted); margin-top: .3rem; display: flex; justify-content: space-between; align-items: center; gap: .3rem; }
 .camera-box { max-width: 480px; border-radius: 8px; overflow: hidden; background: #000; }
 .camera-box video { display: block; width: 100%; height: auto; }
+
+/* ---------- user help: "How to use" on every tool page, and the Help page ---------- */
+.help {
+  margin-top: 2rem; padding: 1.4rem 1.5rem; border-radius: var(--radius);
+  background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow);
+}
+.help > h2 { margin-top: 0; font-size: 1.15rem; }
+.help h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 1.4rem 0 .5rem; }
+.help-steps { list-style: none; counter-reset: step; padding: 0; margin: .4rem 0 0; display: grid; gap: .55rem; }
+.help-steps li { counter-increment: step; position: relative; padding-left: 2.3rem; min-height: 1.6rem; }
+.help-steps li::before {
+  content: counter(step); position: absolute; left: 0; top: .05rem; width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  display: grid; place-items: center; font-size: .8rem; font-weight: 700; color: var(--accent); background: var(--accent-soft);
+}
+.help ul { margin: .3rem 0; padding-left: 1.2rem; }
+.help li { margin: .25rem 0; }
+.help-code { margin: .5rem 0; padding: .7rem .9rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); overflow-x: auto; font-size: .84rem; }
+.help details { border-top: 1px solid var(--border); padding: .55rem 0; }
+.help details:last-child { border-bottom: 1px solid var(--border); }
+.help summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 1rem; }
+.help summary::-webkit-details-marker { display: none; }
+.help summary::after { content: "+"; color: var(--muted); font-weight: 400; font-size: 1.1rem; line-height: 1; }
+.help details[open] summary::after { content: "−"; }
+.help details p { color: var(--muted); margin: .4rem 0 .2rem; }
+.try-it { font-size: .85rem; padding: .35rem .8rem; }
+.crumbs .help-jump { margin-left: .8rem; font-weight: 600; }
+.help-tools { columns: 2 220px; list-style: none; padding: 0; margin: .3rem 0 1rem; }
+.help-tools li { break-inside: avoid; padding: .15rem 0; }
+.help-tools a { text-decoration: none; }
+.help-tools a:hover { text-decoration: underline; }

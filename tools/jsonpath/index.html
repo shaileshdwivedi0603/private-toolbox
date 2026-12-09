@@ -40,6 +40,20 @@
       </div>
     </div>
   </div>
+<!-- help -->
+<section class="help" id="how-to-use" aria-labelledby="how-to-use-title">
+  <h2 id="how-to-use-title">How to use</h2>
+  <ol class="help-steps"><li>Paste your JSON into <strong>JSON</strong> (a sample bookshop is filled in to start).</li><li>Type a path into <strong>JSONPath</strong>, or click one of the examples.</li><li><strong>Matches</strong> lists every result with its exact path. <strong>Copy values as JSON</strong> copies just the values.</li></ol>
+  <h3>Example</h3>
+<p>Fiction books over 10:</p>
+<pre class="help-code"><code>$.store.book[?@.category == &#x27;fiction&#x27; &amp;&amp; @.price &gt; 10].title</code></pre>
+<p><button type="button" class="try-it" data-try-target="#path" data-try-value="$.store.book[?@.category == &#x27;fiction&#x27; &amp;&amp; @.price &gt; 10].title">▶ Try it</button></p>
+  <h3>Good to know</h3>
+  <ul><li><code>$</code> is the whole document; <code>.name</code> or <code>['name']</code> picks a key; <code>[0]</code> an item (<code>[-1]</code> the last); <code>[*]</code> or <code>.*</code> everything.</li><li><code>..name</code> searches at every depth; <code>[0:2]</code> takes a slice; <code>[0,2]</code> a union.</li><li>Filters: <code>[?@.price &lt; 10]</code>, with <code>==  !=  &lt;  &lt;=  &gt;  &gt;=</code>, <code>&amp;&amp;</code>, <code>||</code>, <code>!</code>, and functions <code>length()</code>, <code>count()</code>, <code>match()</code>, <code>search()</code>.</li><li>It follows the JSONPath standard (RFC 9535). Some older tools use slightly different syntax, such as <code>[?(@.price &lt; 10)]</code>, which also works here.</li></ul>
+  <h3>Questions</h3>
+  <details><summary>Why do I get no matches?</summary><p>Check the key names and their case, and whether a value is a list (needs <code>[*]</code> or an index) or an object.</p></details>
+</section>
+<!-- /help -->
 </main>
 <aside class="rail" id="rail" aria-label="About this tool"></aside>
 </div>

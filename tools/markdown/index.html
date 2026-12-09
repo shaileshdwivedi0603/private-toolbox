@@ -35,6 +35,35 @@
       </div>
     </div>
   </div>
+<!-- help -->
+<section class="help" id="how-to-use" aria-labelledby="how-to-use-title">
+  <h2 id="how-to-use-title">How to use</h2>
+  <ol class="help-steps"><li>Type or paste Markdown into the left box.</li><li>The preview on the right updates as you type.</li><li>Press <strong>Copy HTML</strong> to copy the rendered HTML.</li></ol>
+  <h3>Example</h3>
+<pre class="help-code"><code>## Checklist
+- [x] Write the docs
+- [ ] Ship it
+
+| Item | Cost |
+|------|-----:|
+| Domain | 15 |
+
+Use `npm test` before **every** release.</code></pre>
+<p><button type="button" class="try-it" data-try-target="#input" data-try-value="## Checklist
+- [x] Write the docs
+- [ ] Ship it
+
+| Item | Cost |
+|------|-----:|
+| Domain | 15 |
+
+Use `npm test` before **every** release.">▶ Try it</button></p>
+  <h3>Good to know</h3>
+  <ul><li>Supports headings, bold, italics, strikethrough, links, lists, task lists, tables, quotes and code blocks (GitHub style).</li><li>HTML written inside the Markdown is shown as text, not run, and <code>javascript:</code> links become plain text. That keeps the preview safe for Markdown from anywhere.</li><li>Images from other websites aren't loaded, because that would mean network requests; they show as a placeholder with their alt text. Images embedded in the text (data: images) do show.</li></ul>
+  <h3>Questions</h3>
+  <details><summary>Why doesn't my image show?</summary><p>Images hosted elsewhere are never fetched, to keep the page offline and private. The copied HTML still contains nothing harmful, and the image will show wherever you publish it.</p></details>
+</section>
+<!-- /help -->
 </main>
 <aside class="rail" id="rail" aria-label="About this tool"></aside>
 </div>

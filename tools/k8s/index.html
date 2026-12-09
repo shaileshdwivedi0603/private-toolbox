@@ -36,6 +36,45 @@
     <div id="result"></div>
     <p class="hint">This checks common problems, the way a reviewer would. It isn't a full schema check: <code>kubectl apply --dry-run=server -f file.yaml</code> asks your cluster.</p>
   </div>
+<!-- help -->
+<section class="help" id="how-to-use" aria-labelledby="how-to-use-title">
+  <h2 id="how-to-use-title">How to use</h2>
+  <ol class="help-steps"><li>Paste one or more manifests (separated by <code>---</code>) into <strong>Manifests</strong>, or press <strong>Try an example</strong>.</li><li>Each document gets its own section with errors, warnings and suggestions, and the line it starts on.</li><li>Untick <strong>Show suggestions</strong> to see only errors and warnings.</li></ol>
+  <h3>Example</h3>
+<pre class="help-code"><code>apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  selector:
+    matchLabels: {app: api}
+  template:
+    metadata:
+      labels: {app: api}
+    spec:
+      containers:
+        - name: api
+          image: example/api:latest</code></pre>
+<p><button type="button" class="try-it" data-try-target="#input" data-try-value="apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  selector:
+    matchLabels: {app: api}
+  template:
+    metadata:
+      labels: {app: api}
+    spec:
+      containers:
+        - name: api
+          image: example/api:latest">▶ Try it</button></p>
+  <h3>Good to know</h3>
+  <ul><li>Errors are things the API server would reject or that are broken: removed API versions (like <code>extensions/v1beta1</code>), selectors that don't match the pod labels, invalid names, missing containers.</li><li>Warnings are risky settings: <code>:latest</code> images, no resource requests or memory limit, no readiness probe, containers that may run as root, privileged mode, passwords written in <code>env</code>, Services whose selector matches no pod in the file.</li><li>It checks common problems, the way a reviewer would; it isn't a full schema check. For that, run <code>kubectl apply --dry-run=server -f file.yaml</code>.</li><li>Secrets in your manifests stay on your device.</li></ul>
+  <h3>Questions</h3>
+  <details><summary>Can it check Helm charts?</summary><p>Render the chart first with <code>helm template</code>, then paste the output.</p></details>
+</section>
+<!-- /help -->
 </main>
 <aside class="rail" id="rail" aria-label="About this tool"></aside>
 </div>

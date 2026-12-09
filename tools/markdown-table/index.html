@@ -36,6 +36,23 @@
     <h2>Preview</h2>
     <div class="table-wrap" id="preview"></div>
   </div>
+<!-- help -->
+<section class="help" id="how-to-use" aria-labelledby="how-to-use-title">
+  <h2 id="how-to-use-title">How to use</h2>
+  <ol class="help-steps"><li>Copy cells from Excel or Google Sheets (or CSV text) and paste them into the box. The first row becomes the header.</li><li>The Markdown table appears below, neatly padded, with a preview.</li><li>Choose each column's alignment (left, centre or right) if you like.</li><li><strong>Copy</strong> the result into a README, pull request, wiki or chat.</li></ol>
+  <h3>Example</h3>
+<pre class="help-code"><code>Service	Owner	Uptime
+API	Asha	99.95%
+Web	Ravi	99.9%</code></pre>
+<p><button type="button" class="try-it" data-try-target="#input" data-try-value="Service	Owner	Uptime
+API	Asha	99.95%
+Web	Ravi	99.9%">▶ Try it</button></p>
+  <h3>Good to know</h3>
+  <ul><li>It works the other way too: paste a Markdown table to get CSV.</li><li>A <code>|</code> inside a cell is escaped as <code>\|</code> so it doesn't break the table.</li><li>Line breaks inside a cell become spaces, because Markdown table cells are one line.</li></ul>
+  <h3>Questions</h3>
+  <details><summary>Where can I use the table?</summary><p>Anywhere that supports GitHub-style Markdown: GitHub, GitLab, Azure DevOps, Notion, Obsidian, many wikis and chat apps.</p></details>
+</section>
+<!-- /help -->
 </main>
 <aside class="rail" id="rail" aria-label="About this tool"></aside>
 </div>

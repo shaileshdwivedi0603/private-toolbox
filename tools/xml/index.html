@@ -42,6 +42,19 @@
       </div>
     </div>
   </div>
+<!-- help -->
+<section class="help" id="how-to-use" aria-labelledby="how-to-use-title">
+  <h2 id="how-to-use-title">How to use</h2>
+  <ol class="help-steps"><li>Paste XML into the <strong>XML</strong> box.</li><li>Press <strong>Format</strong> to indent it, or <strong>Minify</strong> to remove the spacing between elements.</li><li>The status line says whether it's well-formed, and if not, the line and column of the problem.</li><li>Copy or download the result.</li></ol>
+  <h3>Example</h3>
+<pre class="help-code"><code>&lt;config&gt;&lt;server host=&quot;db.local&quot; port=&quot;5432&quot;/&gt;&lt;retries&gt;3&lt;/retries&gt;&lt;!-- tuned for staging --&gt;&lt;name&gt;staging &amp;amp; test&lt;/name&gt;&lt;/config&gt;</code></pre>
+<p><button type="button" class="try-it" data-try-target="#input" data-try-value="&lt;config&gt;&lt;server host=&quot;db.local&quot; port=&quot;5432&quot;/&gt;&lt;retries&gt;3&lt;/retries&gt;&lt;!-- tuned for staging --&gt;&lt;name&gt;staging &amp;amp; test&lt;/name&gt;&lt;/config&gt;" data-try-then="#format">▶ Try it</button></p>
+  <h3>Good to know</h3>
+  <ul><li>Text mixed with elements (like <code>&lt;p&gt;Hello &lt;b&gt;you&lt;/b&gt;&lt;/p&gt;</code>) keeps its exact spacing, so formatting never changes what the document says.</li><li>Comments, CDATA sections and the <code>&lt;?xml …?&gt;</code> declaration are kept.</li><li>"Well-formed" means the structure is correct. Checking against a DTD or XSD schema isn't done.</li><li>External DTDs and entities are never fetched, which also protects against XML attacks that try to load files or URLs.</li></ul>
+  <h3>Questions</h3>
+  <details><summary>What does "a bare &amp; must be written &amp;amp;" mean?</summary><p>In XML text, a plain <code>&amp;</code> must be written <code>&amp;amp;</code> (and <code>&lt;</code> as <code>&amp;lt;</code>).</p></details>
+</section>
+<!-- /help -->
 </main>
 <aside class="rail" id="rail" aria-label="About this tool"></aside>
 </div>
