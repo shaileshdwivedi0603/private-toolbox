@@ -57,6 +57,7 @@ for (const [key, label] of [["all", "All"], ...CATEGORIES]) {
 }
 
 $("#tool-count").textContent = TOOLS.length;
+search.placeholder = `Search ${TOOLS.length} tools: json, cron, pdf, jwt…`;
 search.addEventListener("input", render);
 // Enter opens the first matching tool
 search.addEventListener("keydown", (e) => {

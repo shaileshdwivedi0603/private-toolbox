@@ -29,19 +29,31 @@ function header() {
   });
   const isHome = root === "./";
   const install = installButton();
-  return el("header", { class: "site-header" },
+  const here = (path) => (location.pathname.endsWith(path) ? "page" : null);
+  // Phones: the links fold into a menu; the network counter stays visible
+  const menu = el("button", { type: "button", class: "menu-button", "aria-label": "Menu", "aria-expanded": "false", "aria-controls": "site-nav" }, "☰");
+  const header = el("header", { class: "site-header" },
     el("a", { class: "skip-link", href: "#main" }, "Skip to content"),
     el("div", { class: "inner" },
       isHome ? null : back,
-      el("a", { class: "brand", href: root }, el("span", { class: "brand-mark", "aria-hidden": "true" }, logoMark({ size: 21 })), SITE.name),
-      el("nav", { class: "header-nav", "aria-label": "Site" },
+      el("a", { class: "brand", href: root, "aria-label": SITE.name }, el("span", { class: "brand-mark", "aria-hidden": "true" }, logoMark({ size: 19 })),
+        el("span", { class: "brand-name", "aria-hidden": "true" }, SITE.name), el("span", { class: "brand-short", "aria-hidden": "true" }, "Offgrid")),
+      el("span", { class: "mobile-meter" }, networkMeter(`${root}privacy/#verify`)),
+      menu,
+      el("nav", { class: "header-nav", id: "site-nav", "aria-label": "Site" },
         networkMeter(`${root}privacy/#verify`),
-        el("a", { href: root }, "All tools"),
-        el("a", { href: `${root}privacy/` }, "Privacy"),
-        el("a", { href: `${root}feedback/` }, "Feedback"),
+        el("a", { href: root, "aria-current": isHome ? "page" : null }, "All tools"),
+        el("a", { href: `${root}privacy/`, "aria-current": here("/privacy/") }, "Privacy"),
+        el("a", { href: `${root}feedback/`, "aria-current": here("/feedback/") }, "Feedback"),
         install.button,
         toggle)),
     install.help);
+  menu.addEventListener("click", () => {
+    const open = header.classList.toggle("open");
+    menu.setAttribute("aria-expanded", String(open));
+    menu.textContent = open ? "✕" : "☰";
+  });
+  return header;
 }
 
 function footer() {
@@ -71,7 +83,11 @@ function railSlots() {
     el("div", { class: "slot slot-rail", "data-slot": "rail" },
       el("h3", {}, "🔒 Your data stays here"),
       el("p", {}, "This tool runs entirely in your browser. The page's security policy blocks it from sending anything over the network."),
-      el("p", {}, el("a", { href: `${root}privacy/` }, "Read how it works"))),
+      el("ul", { class: "rail-points" },
+        el("li", {}, "✓ Nothing uploaded or stored"),
+        el("li", {}, "✓ Works offline once loaded"),
+        el("li", {}, "✓ No sign-up, ads or tracking")),
+      el("p", {}, el("a", { href: `${root}privacy/` }, "Read how it works →"))),
     el("div", { class: "slot" },
       el("h3", {}, tool ? `More ${CATEGORIES.find((c) => c[0] === tool.category)[1]} tools` : "Tools"),
       el("ul", {}, ...related.map((t) => el("li", {}, el("a", { href: `${root}tools/${t.slug}/` }, `${t.icon} ${t.name}`))))),
@@ -93,6 +109,7 @@ if (heading && root !== "./") {
   const category = tool && CATEGORIES.find((c) => c[0] === tool.category)[1];
   heading.before(el("nav", { class: "crumbs", "aria-label": "Breadcrumb" },
     el("a", { href: root }, "← All tools"), category ? el("span", {}, ` / ${category}`) : null));
+  if (tool) heading.prepend(el("span", { class: "title-icon", "aria-hidden": "true" }, tool.icon));
 }
 const banner = document.getElementById("slot-banner");
 if (banner) banner.append(bannerSlot());

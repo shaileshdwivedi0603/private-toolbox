@@ -40,13 +40,14 @@ def find_browser():
 
 def top_level_counters(browser, port):
     """Opens pages as real top-level pages (unlike the iframe tests, where browsers
-    skip icon and manifest fetches) and reads the header's network counter."""
+    skip icon and manifest fetches) and reads the header's network counter.
+    The time budget is generous because the PDF.js pages parse 1.7 MB first."""
     problems = []
     with tempfile.TemporaryDirectory() as profile:
         for path in ["/", "/privacy/", "/tools/pdf/", "/tools/msg/", "/tools/pdf-to-images/", "/tools/qr-reader/"]:
             dom = subprocess.run(
                 [browser, "--headless=new", "--disable-gpu", "--no-first-run", f"--user-data-dir={profile}",
-                 "--virtual-time-budget=6000", "--dump-dom", f"http://127.0.0.1:{port}{path}"],
+                 "--virtual-time-budget=12000", "--dump-dom", f"http://127.0.0.1:{port}{path}"],
                 capture_output=True, text=True, encoding="utf-8", timeout=120).stdout
             badge = re.search(r'<a class="privacy-badge[^"]*"[^>]*>(.*?)</a>', dom, re.S)
             shown = re.sub(r"<[^>]+>", "", badge.group(1)) if badge else "no counter"

@@ -20,7 +20,7 @@
 <div class="layout">
 <main id="main">
   <section class="hero">
-    <h1>The Offgrid Toolbox</h1>
+    <h1>The <span class="accent">Offgrid</span> Toolbox</h1>
     <p class="lede"><span id="tool-count">41</span> free developer and everyday tools that run entirely in your browser. Your data stays off the grid: nothing you paste or open is uploaded, stored or tracked, and there's no sign-up.</p>
     <ul class="proof" aria-label="Privacy guarantees">
       <li>🔒 0 uploads, enforced by your browser</li>
@@ -30,8 +30,9 @@
       <li><a href="privacy/">How this works →</a></li>
     </ul>
     <div class="search">
-      <label for="search" class="hint">Find a tool (press <kbd>/</kbd> or <kbd>Ctrl</kbd>+<kbd>K</kbd>)</label>
-      <input type="search" id="search" placeholder="json, cron, pdf, jwt…" autocomplete="off">
+      <label for="search">Find a tool</label>
+      <input type="search" id="search" placeholder="Search 41 tools: json, cron, pdf, jwt…" autocomplete="off">
+      <span class="search-keys" aria-hidden="true"><kbd>Ctrl</kbd> <kbd>K</kbd></span>
     </div>
     <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
   </section>
