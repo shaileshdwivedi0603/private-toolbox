@@ -6,6 +6,18 @@ Free developer and everyday tools that run **entirely in your browser**. Nothing
 
 By Shailesh Dwivedi · Design and roadmap: [DESIGN.md](DESIGN.md)
 
+## Why it exists
+
+Most free online tools upload what you paste to their servers, and you can't see what happens to it next. In November 2025, watchTowr Labs showed what that can cost: two popular formatter sites, JSONFormatter and CodeBeautify, had publicly listed users' saved pastes through their "save" and "Recent Links" features. The researchers collected more than 80,000 pastes holding Active Directory passwords, cloud and API keys, private keys and KYC data, some from banks, government, healthcare and insurance. When they planted fake AWS keys on the sites, someone tried to use them within 48 hours, so attackers were already scraping these pages.
+
+- watchTowr Labs: [Stop Putting Your Passwords Into Random Websites (Yes, Seriously, You Are The Problem)](https://labs.watchtowr.com/stop-putting-your-passwords-into-random-websites-yes-seriously-you-are-the-problem/) (the original research)
+- BleepingComputer: [Code formatters expose thousands of secrets from banks, govt, tech orgs](https://www.bleepingcomputer.com/news/security/code-formatters-expose-thousands-of-secrets-from-banks-govt-tech-orgs)
+- The Hacker News: [Years of JSONFormatter and CodeBeautify Leaks Expose Thousands of Passwords and API Keys](https://thehackernews.com/2025/11/years-of-jsonformatter-and-codebeautify.html)
+- SecurityWeek: [Thousands of Secrets Leaked on Code Formatting Platforms](https://www.securityweek.com/thousands-of-secrets-leaked-on-code-formatting-platforms/)
+- Help Net Security: [Popular code formatting sites are exposing credentials and other secrets](https://helpnetsecurity.com/2025/11/25/code-formatting-sites-exposing-secrets)
+
+The Offgrid Toolbox takes the opposite approach. Your data never leaves the browser, and there is nothing to save or share, so there is nothing to leak.
+
 ## Tools (41)
 
 | Category | Tools |
@@ -21,7 +33,7 @@ By Shailesh Dwivedi · Design and roadmap: [DESIGN.md](DESIGN.md)
 - **A live network counter** on every page (🔒 0 sent · 0 blocked), read from the browser's own record of the page's requests, so visitors can watch it stay at zero while they work.
 - **Paste anything** on the home page: paste a JWT, JSON or YAML, a cron expression, a timestamp, Base64, an IP or CIDR block, a hash, a link, a Kubernetes manifest, response headers, a UUID, a color or CSV, and it opens the right tool.
 - **Works offline and installs as an app**: a service worker keeps a copy of the site's own files (about 3.6 MB). It never stores anything a person enters.
-- **No save or share links by design**, which is how other formatter sites leaked users' secrets.
+- **No save or share links by design**, which is how other formatter sites leaked users' secrets (see [Why it exists](#why-it-exists)).
 
 ## Run it locally
 
