@@ -77,6 +77,9 @@ export function detect(input) {
       try { if (looksPrintable(decodeBase64(text))) add("encode", "Base64 text", { mode: "base64", action: "decode" }); } catch (e) { /* not base64 */ }
     }
   }
+  if (/^<(\?xml|[A-Za-z][\w:.-]*[\s>/])/.test(text) && text.endsWith(">") && !/^<!doctype html|^<html/i.test(text)) add("xml", "XML");
+  if (/^(select|with|insert\s+into|update|delete\s+from|create\s+(table|view|index))\b/i.test(text) && /\b(from|into|set|table|view|index|as)\b/i.test(text)) add("sql", "a SQL query");
+  if (/^\s*\[{1,2}[\w."' -]+\]{1,2}\s*$/m.test(text) && /^\s*[\w."-]+\s*=\s*\S/m.test(text)) add("toml", "TOML");
   if (looksYaml(text) && !found.some((f) => f.slug === "headers")) add("json", "YAML", { action: "to-json" });
   if (!oneLine && !found.length && looksCsv(text)) {
     add("csv", "CSV or spreadsheet cells");

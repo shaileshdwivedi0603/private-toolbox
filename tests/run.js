@@ -6,7 +6,9 @@ import { tests as pageTests } from "./pages.js";
 const out = document.getElementById("results");
 const lines = [];
 let passed = 0;
-const all = [...unitTests, ...pageTests];
+// ?only=text runs just the tests whose names contain it (for debugging)
+const only = new URLSearchParams(location.search).get("only");
+const all = [...unitTests, ...pageTests].filter((t) => !only || t.name.includes(only));
 for (const { name, fn } of all) {
   try {
     await fn();

@@ -22,6 +22,13 @@ import { parseNumber, toBase, twosComplement, asSigned, group } from "../assets/
 import { convert, formatNumber } from "../assets/js/lib/units.js";
 import { parseColor, formats, contrast, readableVariant, rgbToOklch } from "../assets/js/lib/color.js";
 import { findStatus, findPorts } from "../assets/js/lib/reference.js";
+import { numberText, placeText, placeWatermark, toPage, layoutImage, jpegOrientation } from "../assets/js/lib/pdfstamp.js";
+import { formatXml } from "../assets/js/lib/xml.js";
+import { formatSql, minifySql } from "../assets/js/lib/sql.js";
+import { parseToml, toToml } from "../assets/js/lib/toml.js";
+import { query as jsonPath, parsePath } from "../assets/js/lib/jsonpath.js";
+import { validate } from "../assets/js/lib/jsonschema.js";
+import { parseMarkdown, toHtml } from "../assets/js/lib/markdown.js";
 import { MSG_FIXTURES } from "./fixtures/msg.js";
 import { EML_FIXTURES } from "./fixtures/eml.js";
 
@@ -673,4 +680,188 @@ test("reference: search status codes and ports", () => {
   eq(findStatus("rate limit").map((s) => s.code), [429]);
   eq(findPorts("6443")[0].service, "Kubernetes API server");
   eq(findPorts("redis").map((p) => p.port), [6379]);
+});
+
+// ---------- PDF stamping and image pages ----------
+test("pdf stamp: numbering text and placement on normal and rotated pages", () => {
+  eq(numberText("Page {n} of {total}", 3, 10), "Page 3 of 10");
+  const page = { W: 600, H: 800, x0: 0, y0: 0, rotation: 0 };
+  eq(placeText(page, 100, 10, "bottom-center", 28), { x: 250, y: 28, rotate: 0 });
+  eq(placeText(page, 100, 10, "top-right", 28), { x: 472, y: 762, rotate: 0 });
+  // a page turned 90°: the reader sees 800 wide, 600 tall
+  eq(placeText({ ...page, rotation: 90 }, 100, 10, "bottom-center", 28), { x: 572, y: 350, rotate: 90 });
+  eq(toPage(5, 7, { W: 600, H: 800, x0: 10, y0: 20, rotation: 0 }), { x: 15, y: 27 });
+  eq(toPage(5, 7, { W: 600, H: 800, rotation: 180 }), { x: 595, y: 793 });
+  const w = placeWatermark(page, 200, 50, 0);
+  eq([w.x, w.rotate], [200, 0]);
+});
+test("images to pdf: page layout and JPEG orientation", () => {
+  eq(layoutImage(300, 200, "fit", "auto", 0), { pageW: 300, pageH: 200, x: 0, y: 0, w: 300, h: 200 });
+  const l = layoutImage(1000, 500, "a4", "auto", 20);
+  eq([l.pageW, l.pageH, l.x], [841.89, 595.28, 20]);
+  near(l.w, 801.89, "width", 1e-6);
+  const small = layoutImage(200, 100, "a4", "portrait", 0); // never enlarged
+  eq([small.w, small.h, small.pageW], [200, 100, 595.28]);
+  const exif = new Uint8Array([0xff, 0xd8, 0xff, 0xe1, 0x00, 0x22, 0x45, 0x78, 0x69, 0x66, 0, 0, 0x4d, 0x4d, 0x00, 0x2a, 0, 0, 0, 8,
+    0, 1, 0x01, 0x12, 0, 3, 0, 0, 0, 1, 0, 6, 0, 0, 0, 0, 0, 0]);
+  eq([jpegOrientation(exif), jpegOrientation(new Uint8Array([0xff, 0xd8, 0xff, 0xda, 0, 2])), jpegOrientation(new Uint8Array([0x89, 0x50]))], [6, 1, 1]);
+});
+
+// ---------- XML ----------
+test("xml: format, minify, mixed content and errors", () => {
+  const src = '<?xml version="1.0"?><a x="1"><b>hi</b><c/><!-- note --><d><e>t &amp; u</e></d></a>';
+  const pretty = '<?xml version="1.0"?>\n<a x="1">\n  <b>hi</b>\n  <c/>\n  <!-- note -->\n  <d>\n    <e>t &amp; u</e>\n  </d>\n</a>\n';
+  eq(formatXml(src), pretty);
+  eq(formatXml(pretty, null), src);
+  eq(formatXml("<p>Hello <b>you</b> there</p>"), "<p>Hello <b>you</b> there</p>\n");
+  throws(() => formatXml("<a><b></a>"), /Not well-formed/);
+});
+test("xml: well-formedness errors give the line and column", () => {
+  throws(() => formatXml("<a>\n<b></a>"), /line 2, column 4\): <\/a> doesn't match <b>/);
+  throws(() => formatXml("<a>\n  <b x='1' x='2'/>\n</a>"), /line 2, column 12\): attribute x appears twice/);
+  throws(() => formatXml("<a>fish & chips</a>"), /bare & must be written &amp;/);
+  throws(() => formatXml("<a/><b/>"), /only one root element/);
+  throws(() => formatXml("<a>"), /<a> is never closed/);
+  eq(formatXml("<!DOCTYPE note><note>x</note>"), "<!DOCTYPE note>\n<note>x</note>\n");
+});
+
+// ---------- SQL ----------
+test("sql: clauses, joins, conditions and functions", () => {
+  eq(formatSql("select a, count(*) as n from users u left join orders o on o.user_id = u.id where u.active = true and o.total > 10 group by a order by n desc limit 10;"),
+    "SELECT\n  a,\n  count(*) AS n\nFROM\n  users u\n  LEFT JOIN orders o ON o.user_id = u.id\nWHERE\n  u.active = TRUE\n  AND o.total > 10\nGROUP BY\n  a\nORDER BY\n  n DESC\nLIMIT 10;\n");
+  eq(formatSql("select * from t where id in (select id from u) and x::int = 1"),
+    "SELECT\n  *\nFROM\n  t\nWHERE\n  id IN (\n    SELECT\n      id\n    FROM\n      u\n  )\n  AND x::int = 1\n");
+  eq(formatSql("update t set a = 'it''s', b = 2 where id = 3", { upper: false }), "update\n  t\nset\n  a = 'it''s',\n  b = 2\nwhere\n  id = 3\n");
+  eq(minifySql("SELECT a -- first\n, b\nFROM t"), "SELECT a /* first */, b FROM t");
+});
+
+// ---------- TOML ----------
+test("toml: tables, arrays of tables, inline tables, dates and dotted keys", () => {
+  const doc = parseToml(`title = "TOML"
+[owner]
+name = "Tom"
+dob = 1979-05-27T07:32:00-08:00
+[database]
+ports = [ 8000, 8001, 8002 ]
+enabled = true
+temp = { cpu = 79.5, case = 72.0 }
+[[products]]
+name = "Hammer"
+sku = 738594937
+[[products]]
+name = "Nail" # a comment
+a.b.c = 1
+`);
+  eq(doc, { title: "TOML", owner: { name: "Tom", dob: "1979-05-27T07:32:00-08:00" }, database: { ports: [8000, 8001, 8002], enabled: true, temp: { cpu: 79.5, case: 72 } },
+    products: [{ name: "Hammer", sku: 738594937 }, { name: "Nail", a: { b: { c: 1 } } }] });
+});
+test("toml: strings, numbers and errors", () => {
+  const doc = parseToml(String.raw`s = "a\tb\u00e9"
+l = 'C:\path'
+m = """
+line1
+line2"""
+hex = 0xff
+big = 9007199254740993
+u = 1_000`);
+  eq(doc, { s: "a\tbé", l: "C:\\path", m: "line1\nline2", hex: 255, big: "9007199254740993", u: 1000 });
+  throws(() => parseToml("a = 1\na = 2"), /Line 2: "a" is set twice/);
+  throws(() => parseToml("[t]\n[t]"), /defined twice/);
+  throws(() => parseToml("x = hello"), /strings need quotes/);
+});
+test("toml: writing, and reading back", () => {
+  const value = { title: "T", tags: ["a", "b"], owner: { name: "Tom", "full name": "T M" }, products: [{ name: "H" }, { name: "N" }] };
+  const text = toToml(value);
+  eq(text, 'title = "T"\ntags = ["a", "b"]\n\n[owner]\nname = "Tom"\n"full name" = "T M"\n\n[[products]]\nname = "H"\n\n[[products]]\nname = "N"\n');
+  eq(parseToml(text), value);
+  eq(toToml({ a: { b: { c: 1 } } }), "[a.b]\nc = 1\n");
+  throws(() => toToml({ n: null }), /no null/);
+  throws(() => toToml([1]), /object/);
+});
+
+// ---------- JSONPath (examples from RFC 9535) ----------
+const STORE = { store: {
+  book: [
+    { category: "reference", author: "Nigel Rees", title: "Sayings of the Century", price: 8.95 },
+    { category: "fiction", author: "Evelyn Waugh", title: "Sword of Honour", price: 12.99 },
+    { category: "fiction", author: "Herman Melville", title: "Moby Dick", isbn: "0-553-21311-3", price: 8.99 },
+    { category: "fiction", author: "J. R. R. Tolkien", title: "The Lord of the Rings", isbn: "0-395-19395-8", price: 22.99 },
+  ],
+  bicycle: { color: "red", price: 399 },
+} };
+const jp = (path, data = STORE) => jsonPath(data, path).map((m) => m.value);
+test("jsonpath: names, wildcards, descendants, indexes and slices", () => {
+  eq(jp("$.store.book[*].author").length, 4);
+  eq(jp("$..author").length, 4);
+  eq(jp("$.store.*").length, 2);
+  eq(jp("$.store..price"), [8.95, 12.99, 8.99, 22.99, 399]);
+  eq(jp("$..book[2].title"), ["Moby Dick"]);
+  eq(jp("$..book[-1].title"), ["The Lord of the Rings"]);
+  eq(jp("$..book[0,1].title").length, 2);
+  eq(jp("$.store.bicycle['color']"), ["red"]);
+  eq([jp("$[1:3]", [0, 1, 2, 3]), jp("$[::-1]", [0, 1, 2, 3]), jp("$[5:]", [0, 1])], [[1, 2], [3, 2, 1, 0], []]);
+  eq(jsonPath(STORE, "$.store.book[0].title")[0].path, "$['store']['book'][0]['title']");
+});
+test("jsonpath: filters, logic and functions", () => {
+  eq(jp("$..book[?@.isbn].title"), ["Moby Dick", "The Lord of the Rings"]);
+  eq(jp("$..book[?!@.isbn].title"), ["Sayings of the Century", "Sword of Honour"]);
+  eq(jp("$..book[?@.price<10].title"), ["Sayings of the Century", "Moby Dick"]);
+  eq(jp("$..book[?@.category == 'fiction' && @.price > 20].title"), ["The Lord of the Rings"]);
+  eq(jp("$..book[?@.isbn == null]").length, 0); // missing isn't null
+  eq(jp("$..book[?length(@.title) > 15].title"), ["Sayings of the Century", "The Lord of the Rings"]);
+  eq(jp("$..book[?match(@.author, 'J.*')].author"), ["J. R. R. Tolkien"]);
+  eq(jp("$..book[?search(@.title, 'of')].title").length, 3);
+  throws(() => parsePath("store.book"), /starts with \$/);
+  throws(() => parsePath("$.store["), /expected/);
+});
+
+// ---------- JSON Schema ----------
+test("json schema: types, ranges, formats, enums and extra properties", () => {
+  const schema = { type: "object", required: ["id", "email", "roles"], additionalProperties: false, properties: {
+    id: { type: "integer", minimum: 1 }, email: { type: "string", format: "email" },
+    roles: { type: "array", items: { enum: ["admin", "editor", "viewer"] }, minItems: 1, uniqueItems: true } } };
+  const r = validate(schema, { id: 0, email: "asha@example", roles: ["admin", "owner"], nickname: "A" });
+  eq(r.errors.map((e) => `${e.path} ${e.keyword}`), ["/id minimum", "/email format", "/roles/1 enum", "/nickname additionalProperties"]);
+  eq(validate(schema, { id: 1, email: "a@b.co", roles: ["admin"] }).valid, true);
+  eq(validate(schema, { id: 1, email: "a@b.co" }).errors[0].message, 'is missing the required property "roles"');
+});
+test("json schema: $ref, oneOf, if/then, tuples and unsupported references", () => {
+  const ref = { $defs: { pos: { type: "number", minimum: 0 } }, type: "array", items: { $ref: "#/$defs/pos" } };
+  eq(validate(ref, [1, -1]).errors.map((e) => e.path), ["/1"]);
+  eq(validate({ oneOf: [{ type: "integer" }, { type: "number" }] }, 1).errors[0].keyword, "oneOf");
+  eq(validate({ oneOf: [{ type: "integer" }, { type: "number" }] }, 1.5).valid, true);
+  eq(validate({ if: { properties: { country: { const: "IN" } } }, then: { required: ["pin"] } }, { country: "IN" }).errors[0].keyword, "required");
+  eq(validate({ items: [{ type: "string" }], additionalItems: false }, ["a", 1]).errors.map((e) => e.path), ["/1"]);
+  eq(validate(false, 1).valid, false);
+  eq(validate({ $ref: "https://example.com/s.json" }, 1).unsupported.length, 1);
+});
+
+// ---------- Markdown ----------
+const md = (text) => toHtml(parseMarkdown(text));
+test("markdown: blocks", () => {
+  eq(md("# Hi *there*"), "<h1>Hi <em>there</em></h1>\n");
+  eq(md("Title\n==="), "<h1>Title</h1>\n");
+  eq(md("> hi"), "<blockquote><p>hi</p></blockquote>\n");
+  eq(md("- a\n- b"), "<ul><li>a</li><li>b</li></ul>\n");
+  eq(md("- a\n  - b"), "<ul><li>a<ul><li>b</li></ul></li></ul>\n");
+  eq(md("3. a\n4. b"), '<ol start="3"><li>a</li><li>b</li></ol>\n');
+  eq(md("- [x] done"), '<ul><li class="task"><input type="checkbox" disabled checked>done</li></ul>\n');
+  eq(md("| a | b |\n|:--|--:|\n| 1 | 2 |"), '<table><thead><tr><th align="left">a</th><th align="right">b</th></tr></thead><tbody><tr><td align="left">1</td><td align="right">2</td></tr></tbody></table>\n');
+  eq(md("```js\nlet a = 1 < 2;\n```"), '<pre><code class="language-js">let a = 1 &lt; 2;</code></pre>\n');
+});
+test("markdown: inline formatting and links", () => {
+  eq(md("A **b** `c` [d](https://e.com)"), '<p>A <strong>b</strong> <code>c</code> <a href="https://e.com" rel="noopener noreferrer">d</a></p>\n');
+  eq(md("see https://a.com."), '<p>see <a href="https://a.com" rel="noopener noreferrer">https://a.com</a>.</p>\n');
+  eq(md("snake_case_name ~~x~~"), "<p>snake_case_name <del>x</del></p>\n");
+  eq(md("a  \nb"), "<p>a<br>b</p>\n");
+});
+test("markdown: nothing unsafe gets through", () => {
+  eq(md("[x](javascript:alert(1))"), "<p>x</p>\n");
+  eq(md("<script>alert(1)</script>"), '<pre class="md-html">&lt;script&gt;alert(1)&lt;/script&gt;</pre>\n');
+  eq(md("a <b>c</b>"), "<p>a &lt;b&gt;c&lt;/b&gt;</p>\n");
+  eq(md("![cat](https://x/cat.png)"), '<p><span class="md-image" title="Not loaded: https://x/cat.png">🖼 cat</span></p>\n');
+});
+test("detect: XML, SQL and TOML", () => {
+  const first = (text) => detect(text)[0]?.slug;
+  eq([first('<?xml version="1.0"?><a/>'), first("<note><to>A</to></note>"), first("SELECT id FROM users"), first('[package]\nname = "x"')], ["xml", "xml", "sql", "toml"]);
 });

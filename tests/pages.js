@@ -593,6 +593,108 @@ test("color: formats, a named color, contrast and a suggestion", async () => {
   close(p);
 });
 
+// ---------- Batch B ----------
+test("organize pdf: reorder, rotate and delete pages", async () => {
+  const p = await open("../tools/pdf-pages/");
+  drop(p, "#drop", [await makePdf(p.win, 3, "three.pdf")]);
+  await waitFor(() => p.doc.querySelectorAll("#pages li").length === 3, "the page list");
+  type(p, "#order", "3, 1");
+  p.$("#apply-order").click();
+  const names = () => [...p.doc.querySelectorAll("#pages .name")].map((n) => n.textContent.trim()).join(",");
+  if (names() !== "Page 3,Page 1") throw new Error(names());
+  p.doc.querySelector('#pages li button[title="Rotate right"]').click();
+  if (!names().startsWith("Page 3 ↻ 90°")) throw new Error(names());
+  p.$("#save").click();
+  await waitFor(() => p.win.__downloads.length === 1, "the new PDF");
+  const out = await p.win.PDFLib.PDFDocument.load(await p.win.__downloads[0].blob.arrayBuffer());
+  if (out.getPageCount() !== 2 || out.getPage(0).getRotation().angle !== 90 || out.getPage(1).getRotation().angle !== 0) throw new Error("wrong pages or rotation");
+  await expectNoNetwork(p);
+  close(p);
+});
+
+test("pdf stamp: page numbers and a watermark; non-Latin text is explained", async () => {
+  const p = await open("../tools/pdf-stamp/");
+  const source = await makePdf(p.win, 2, "doc.pdf");
+  drop(p, "#drop", [source]);
+  p.$("#watermark").click();
+  p.$("#apply").click();
+  await waitFor(() => p.win.__downloads.length === 1, "the stamped PDF");
+  const blob = p.win.__downloads[0].blob;
+  if (await pageCount(p.win, blob) !== 2 || blob.size <= source.size) throw new Error("nothing was added");
+  type(p, "#mark-text", "गोपनीय");
+  p.$("#apply").click();
+  await waitFor(() => text(p, "#status").includes("Latin letters"), "the font message");
+  close(p);
+});
+
+test("images to pdf: one page per image, sized to fit", async () => {
+  const p = await open("../tools/images-to-pdf/");
+  const image = async (w, h, type, name) => {
+    const c = p.doc.createElement("canvas");
+    c.width = w; c.height = h;
+    c.getContext("2d").fillRect(0, 0, w / 2, h / 2);
+    const blob = await new Promise((r) => c.toBlob(r, type, 0.9));
+    return new p.win.File([blob], name, { type });
+  };
+  drop(p, "#drop", [await image(200, 100, "image/png", "wide.png"), await image(100, 200, "image/jpeg", "tall.jpg")]);
+  p.$("#size").value = "fit";
+  p.$("#make").click();
+  await waitFor(() => p.win.__downloads.length === 1, "the PDF");
+  const doc = await p.win.PDFLib.PDFDocument.load(await p.win.__downloads[0].blob.arrayBuffer());
+  const sizes = doc.getPages().map((pg) => `${pg.getWidth()}x${pg.getHeight()}`).join(",");
+  if (sizes !== "240x140,140x240") throw new Error(sizes); // the image plus a 20 pt margin each side
+  await expectNoNetwork(p);
+  close(p);
+});
+
+test("xml, sql and toml: format and convert", async () => {
+  const x = await open("../tools/xml/");
+  type(x, "#input", "<a><b>1</b></a>");
+  x.$("#format").click();
+  if (x.$("#output").value !== "<a>\n  <b>1</b>\n</a>\n" || !text(x, "#status").includes("Well-formed")) throw new Error(x.$("#output").value);
+  type(x, "#input", "<a><b></a>");
+  x.$("#format").click();
+  if (!text(x, "#status").includes("Not well-formed")) throw new Error(text(x, "#status"));
+  await expectNoNetwork(x); // broken XML must not trigger the browser's styled error page (a blocked inline style)
+  close(x);
+  const s = await open("../tools/sql/");
+  if (!s.$("#output").value.startsWith("SELECT\n  u.id,\n  u.name,\n  count(o.id) AS orders\nFROM")) throw new Error(s.$("#output").value);
+  s.$("#upper").click();
+  if (!s.$("#output").value.startsWith("select")) throw new Error("lower case option");
+  close(s);
+  const t = await open("../tools/toml/");
+  t.$("#to-json").click();
+  const json = JSON.parse(t.$("#output").value);
+  if (json.package.name !== "offgrid" || json.dependencies.serde.features[0] !== "derive" || json.bin[0].path !== "src/main.rs") throw new Error(t.$("#output").value);
+  t.$("#input").value = t.$("#output").value;
+  t.$("#to-toml").click();
+  if (!t.$("#output").value.includes("[[bin]]")) throw new Error(t.$("#output").value);
+  close(t);
+});
+
+test("jsonpath and json schema: query and validate the examples", async () => {
+  const j = await open("../tools/jsonpath/");
+  if (text(j, "#status") !== "2 matches") throw new Error(text(j, "#status"));
+  [...j.doc.querySelectorAll("#samples button")].find((b) => b.textContent === "All authors").click();
+  if (j.doc.querySelectorAll("#results tbody tr").length !== 4) throw new Error(text(j, "#results"));
+  close(j);
+  const v = await open("../tools/json-schema/");
+  if (!text(v, "#status").includes("4 problems") || v.doc.querySelectorAll("#errors tbody tr").length !== 4) throw new Error(text(v, "#status"));
+  type(v, "#data", '{"id": 1, "email": "a@b.co", "roles": ["admin"]}');
+  await waitFor(() => text(v, "#status").includes("Valid"), "a valid result");
+  close(v);
+});
+
+test("markdown: renders safely, with no network requests", async () => {
+  const p = await open("../tools/markdown/");
+  if (!p.$("#preview h1") || !p.$("#preview table") || !p.$('#preview input[type="checkbox"]')) throw new Error("example not rendered");
+  type(p, "#input", "[x](javascript:alert(1)) ![remote](https://example.com/a.png) <img src=x onerror=alert(1)>");
+  await waitFor(() => text(p, "#preview").includes("remote"), "the new preview");
+  if (p.$("#preview a") || p.$("#preview img")) throw new Error("unsafe link or remote image rendered");
+  await expectNoNetwork(p);
+  close(p);
+});
+
 test("paste anything: a pasted JWT opens in the JWT Decoder, and the hand-off is deleted", async () => {
   const p = await open("../");
   type(p, "#paste", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjMiLCJuYW1lIjoiQWRhIiwiaWF0IjoxNzAwMDAwMDAwLCJleHAiOjE3MDAwMDM2MDB9.sig");

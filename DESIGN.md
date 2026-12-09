@@ -1,6 +1,6 @@
 # The Offgrid Toolbox: Design
 
-**Status:** built and tested (29 tools). Source public on GitHub under the MIT license; not yet deployed.
+**Status:** built and tested (38 tools). Source public on GitHub under the MIT license; not yet deployed.
 
 ## 1. Goals
 
@@ -104,7 +104,7 @@ Alternatives at $0: Cloudflare Pages (supports custom headers) or GitHub Pages (
 ## 7. Roadmap
 
 - **Done (December 2026):** Priority 2 SRE tools (multi-format cron for Unix, Kubernetes, GitHub Actions, AWS EventBridge and Quartz; SLO burn-rate alerts; security headers checker; Kubernetes YAML checker; HTTP status codes and ports) and Batch A everyday tools (JSON ↔ CSV, CSV viewer, Markdown tables, UUID/ULID, passwords and secrets, word counter, case converter, lorem ipsum, number bases, units, colors and contrast). No new libraries and no policy changes.
-- **Next tools (Batch B):** PDF rotate, reorder, page numbers and watermark; images → PDF; XML formatter; SQL formatter; JSON ↔ TOML; JSON path; JSON Schema (a validator that doesn't use `eval`); Markdown preview (needs careful sanitizing).
+- **Done (December 2026), Batch B:** organize PDF pages, PDF page numbers and watermark, images to PDF, XML formatter, SQL formatter, JSON ↔ TOML, JSONPath tester, JSON Schema validator, Markdown preview. All written for this site rather than taken from libraries: the common JSON Schema validators generate code at run time (blocked by `script-src 'self'`), and our own Markdown renderer builds the preview from text nodes, shows raw HTML as text, drops `javascript:` links and never loads remote images (which would be network requests). XML is checked for well-formedness before the browser parses it, because the browser's error page uses an inline style that the policy blocks.
 - **Later (Batch C, changes the security setup):** PDF → images and text (PDF.js), QR reader, OCR (Tesseract.js, large download, needs WebAssembly).
 - **Not planned:** Word/Excel/PowerPoint → PDF. High-quality conversion needs a server (LibreOffice), which would break the no-upload promise.
 - Installable offline app (service worker + manifest), so the tools work with no connection at all.

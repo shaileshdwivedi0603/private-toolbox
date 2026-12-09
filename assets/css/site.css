@@ -41,6 +41,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; } /* hidden wins over grid and flex layouts */
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--bg); color: var(--text);
@@ -331,3 +332,24 @@ th button.sort { all: unset; cursor: pointer; font-weight: 600; white-space: now
 th button.sort:focus-visible { outline: 2px solid var(--accent); }
 .rownum { color: var(--muted); text-align: right; }
 td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Batch B: PDF page list, option headings, results and the Markdown preview */
+.order-row label { font-weight: 600; }
+.order-row input[type="text"] { flex: 1; min-width: 8rem; }
+.big-label { display: block; font-size: 1.05rem; margin-bottom: .6rem; }
+textarea.tall { min-height: 460px; }
+.label { font-weight: 600; font-size: .9rem; }
+.results-box { min-height: 220px; max-height: 460px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
+.md-preview { border: 1px solid var(--border); border-radius: 8px; padding: .4rem 1rem; min-height: 460px; background: var(--surface); overflow-wrap: anywhere; line-height: 1.55; }
+.md-preview h1, .md-preview h2 { border-bottom: 1px solid var(--border); padding-bottom: .2rem; }
+.md-preview pre { background: var(--surface-2); padding: .6rem .8rem; border-radius: 6px; overflow-x: auto; }
+.md-preview code { background: var(--surface-2); padding: .05rem .3rem; border-radius: 4px; }
+.md-preview pre code { background: none; padding: 0; }
+.md-preview blockquote { margin: .6rem 0; padding: .1rem .9rem; border-left: 4px solid var(--border); color: var(--muted); }
+.md-preview table { border-collapse: collapse; margin: .6rem 0; }
+.md-preview th, .md-preview td { border: 1px solid var(--border); padding: .3rem .6rem; }
+.md-preview li.task { list-style: none; margin-left: -1.2rem; }
+.md-preview li.task input { margin-right: .4rem; }
+.md-preview img { max-width: 100%; }
+.md-image { display: inline-block; border: 1px dashed var(--border); border-radius: 6px; padding: .1rem .4rem; color: var(--muted); font-size: .88rem; }
+.md-html { color: var(--muted); }
