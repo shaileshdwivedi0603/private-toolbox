@@ -1,6 +1,6 @@
 # The Offgrid Toolbox: Design
 
-**Status:** v1 built and tested (13 tools). Source public on GitHub under the MIT license; not yet deployed.
+**Status:** v1 built and tested (14 tools). Source public on GitHub under the MIT license; not yet deployed.
 
 ## 1. Goals
 
@@ -8,7 +8,7 @@
 - **No user data is stored or sent anywhere.** Every tool runs in the browser.
 - The privacy promise is **provable**: enforced by the browser, checkable by anyone.
 - Near-zero running cost, and nothing on a server to operate or secure.
-- Room to **earn later** without breaking the promise (section 5).
+- **Non-commercial at launch.** Ads are considered later only if the response justifies it, and only without breaking the promise (section 5).
 - A portfolio piece that shows SRE judgement: security by default, tests, clear operations.
 
 ## 2. Architecture
@@ -68,19 +68,24 @@ Other rules:
 | `scripts/run_tests.py` → top-level pages | The counter reads "0 sent · 0 blocked" on real top-level pages too (where browsers fetch icons and manifests, unlike in the iframe tests) |
 | `tests/mobile.html` | Layouts at phone width (375 px) |
 
-## 5. Advertising and earning: phased plan
+## 5. Funding: phased plan
 
-The layout reserves fixed-size slots from day one, so adding real ad units later causes **no layout shift**:
+The site's theme is fixed in every phase: **nothing you type or open is sent anywhere**, and the live counter on a tool reads "0 sent · 0 blocked".
+
+| Phase | When | Earning | What goes in the reserved slots |
+|---|---|---|---|
+| **1 (now)** | Launch, and for as long as it takes to see how people use the site | **None.** The site is free and non-commercial: no ads, donations, sponsors or affiliate links | Our own content: the privacy explanation, related tools, links to the author |
+| **2 (maybe)** | Only if the response justifies it, decided then | Google AdSense or similar, **only under the rules below** | Ad units |
+
+The layout already reserves fixed-size slots, so ads in phase 2 would cause **no layout shift**:
 - a **banner** below each tool (minimum height 90 px, for a 728×90 or responsive unit);
 - a **rail** on wide screens (300 px wide, minimum height 250 px, for a 300×250 unit).
 
-| Phase | When | What goes in the slots | Policy changes |
-|---|---|---|---|
-| **1 (now)** | Launch | Our own content: the privacy explanation, related tools, links to the author | None |
-| **2** | Steady traffic (~10k views/month) | Donations (GitHub Sponsors / Buy Me a Coffee) and **EthicalAds** (developer ads, no tracking cookies) or a self-hosted static sponsor image | Only what the chosen provider needs (e.g. its image host in `img-src`), still no tracking |
-| **3** | Only if worthwhile | Google AdSense or similar | **Tool isolation first** (below), a cookie-consent banner for EU/UK visitors, and an updated privacy page |
-
-**Phase 3 isolation design:** each tool moves into an iframe served from a **separate subdomain** (for example `run.example.com`), which keeps the current strict policy, including `connect-src 'none'`. The outer page on the main domain hosts the ads. Because the two are different origins, ad scripts cannot read the frame's contents. The promise then becomes "your data never leaves your device", which stays true. "No tracking" would no longer be true, and the privacy page will say so.
+**Phase 2 rules, so the theme isn't compromised:**
+1. **Tools are isolated before any ad goes live.** Each tool moves into an iframe served from a **separate subdomain** (for example `run.theoffgridtoolbox.com`) that keeps today's strict policy, including `connect-src 'none'`. The ads live only on the outer page. The two are different origins, so ad code cannot read anything in the tool frame, and the tool frame still cannot send anything.
+2. **Prefer ads without tracking.** Try options that don't profile visitors first (for example EthicalAds); use Google AdSense or similar only if those don't work out, and then with non-personalised ads where possible.
+3. **Say so first.** The privacy page, the home page and the footer currently say "no ads"; they are updated before ads appear, and the privacy page says exactly what the ad provider can see. A cookie-consent banner is added where the law requires it (EU/UK).
+4. **The checks still pass:** `check_site.py` and the page tests keep enforcing the strict policy on every tool frame, and the counter inside a tool must still read 0 after real use.
 
 Before earning any income, check the employer's policy on paid side projects.
 
