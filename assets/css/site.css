@@ -353,3 +353,11 @@ textarea.tall { min-height: 460px; }
 .md-preview img { max-width: 100%; }
 .md-image { display: inline-block; border: 1px dashed var(--border); border-radius: 6px; padding: .1rem .4rem; color: var(--muted); font-size: .88rem; }
 .md-html { color: var(--muted); }
+
+/* Batch C: page images and the camera view */
+.page-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: .8rem; margin-top: .6rem; }
+.page-thumb { margin: 0; border: 1px solid var(--border); border-radius: 8px; padding: .4rem; background: var(--surface); }
+.page-thumb img { display: block; width: 100%; height: auto; background: #fff; }
+.page-thumb figcaption { font-size: .82rem; color: var(--muted); margin-top: .3rem; display: flex; justify-content: space-between; align-items: center; gap: .3rem; }
+.camera-box { max-width: 480px; border-radius: 8px; overflow: hidden; background: #000; }
+.camera-box video { display: block; width: 100%; height: auto; }

@@ -43,6 +43,8 @@ script-src  'self'     only this site's own code may run; no third-party scripts
 default-src 'none'     anything not listed above is blocked</pre>
     <p>Even if a tool had a bug, the browser would refuse to upload your data, because the page has no permission to make network requests at all.</p>
     <p><strong>One page differs slightly:</strong> the Email to PDF tool also allows inline <em>styles</em>, because HTML emails use them for their layout. Styles can't run code or send anything, and the rest of that page's policy is identical, so it still can't make a single network request. The email itself is shown in a locked-down frame where its scripts can't run, and its remote images (often used to track when an email is opened) are removed before it's displayed.</p>
+    <p><strong>The camera:</strong> only the QR Code Reader may ask for it, and your browser asks you first. The video is read inside that page to find the code; it isn't recorded or sent (the page can't send anything), and the camera turns off as soon as a code is found. Every other page is refused the camera, microphone and location outright.</p>
+    <p><strong>Background helpers</strong> (like the Regex Tester's, which stops a runaway pattern) don't inherit a page's rules, so the site sends them their own: they may not load or send anything at all. The PDF tools run their PDF engine inside the page itself, so the page's rules cover it.</p>
   </div>
 
   <div class="panel" id="verify">
@@ -59,7 +61,7 @@ default-src 'none'     anything not listed above is blocked</pre>
       <li>Use the tool: paste text, open a PDF, generate a QR code.</li>
       <li>You'll see no requests leaving the page. You can even disconnect from the internet: the tools keep working, and once you've installed the site as an app (your browser's "Install" option), it works with no connection at all.</li>
     </ol>
-    <p>The libraries used (pdf-lib, js-yaml, qrcode-generator, msgreader and decompressrtf, all open source) are served from this site, not from a third-party CDN.</p>
+    <p>The libraries used (pdf-lib, PDF.js, js-yaml, qrcode-generator, jsQR, msgreader and decompressrtf, all open source) are served from this site, not from a third-party CDN.</p>
     <p>All of the site's code is public, so you can read exactly what runs: <a href="https://github.com/shaileshdwivedi0603/private-toolbox" rel="noopener">github.com/shaileshdwivedi0603/private-toolbox</a>.</p>
   </div>
 

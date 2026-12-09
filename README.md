@@ -6,7 +6,7 @@ Free developer and everyday tools that run **entirely in your browser**. Nothing
 
 By Shailesh Dwivedi · Design and roadmap: [DESIGN.md](DESIGN.md)
 
-## Tools (38)
+## Tools (41)
 
 | Category | Tools |
 |---|---|
@@ -14,13 +14,13 @@ By Shailesh Dwivedi · Design and roadmap: [DESIGN.md](DESIGN.md)
 | SRE & DevOps | Cron generator & explainer (Unix, Kubernetes, GitHub Actions, AWS EventBridge, Quartz) · Timestamp converter · CIDR / subnet calculator · SLO & error budget calculator · SLO burn rate & alert calculator (with Prometheus rules) · Security headers checker · Kubernetes YAML checker · HTTP status codes & port numbers |
 | Encoding & security | JWT decoder · Base64 / URL / HTML encoder · SHA hash generator & checksum verifier · Password & secret generator · UUID & ULID generator |
 | Text & converters | Word & character counter · Case converter · Lorem ipsum generator · Number base converter · Unit converter · Color converter & contrast checker |
-| PDF & images | PDF merge & split · Organize PDF pages (reorder, rotate, delete) · PDF page numbers & watermark · Images to PDF · Email to PDF: Outlook .msg and .eml (with attachments) · Image compressor & converter · QR code generator |
+| PDF & images | PDF merge & split · Organize PDF pages (reorder, rotate, delete) · PDF page numbers & watermark · Images to PDF · PDF to images · PDF to text · QR code reader (image or camera) · Email to PDF: Outlook .msg and .eml (with attachments) · Image compressor & converter · QR code generator |
 
 ## What makes it different
 
 - **A live network counter** on every page (🔒 0 sent · 0 blocked), read from the browser's own record of the page's requests, so visitors can watch it stay at zero while they work.
 - **Paste anything** on the home page: paste a JWT, JSON or YAML, a cron expression, a timestamp, Base64, an IP or CIDR block, a hash, a link, a Kubernetes manifest, response headers, a UUID, a color or CSV, and it opens the right tool.
-- **Works offline and installs as an app**: a service worker keeps a copy of the site's own files (under 1 MB). It never stores anything a person enters.
+- **Works offline and installs as an app**: a service worker keeps a copy of the site's own files (about 3.6 MB). It never stores anything a person enters.
 - **No save or share links by design**, which is how other formatter sites leaked users' secrets.
 
 ## Run it locally
@@ -37,7 +37,7 @@ python scripts/serve.py          # http://127.0.0.1:8090/
 python scripts/check_site.py     # static checks: same strict policy on every page, no inline code,
                                  # no third-party URLs, no network APIs, registry matches the files,
                                  # offline file list up to date
-python scripts/run_tests.py      # 159 browser tests in headless Edge/Chrome, plus the network
+python scripts/run_tests.py      # 168 browser tests in headless Edge/Chrome, plus the network
                                  # counter on real top-level pages
 ```
 
@@ -85,6 +85,8 @@ tests/                     unit and page tests
 |---|---|---|---|
 | [pdf-lib](https://github.com/Hopding/pdf-lib) | 1.17.1 | MIT | PDF merge and split |
 | [js-yaml](https://github.com/nodeca/js-yaml) | 4.1.0 | MIT | JSON ↔ YAML, Kubernetes YAML checker |
+| [pdfjs-dist](https://github.com/mozilla/pdf.js) | 6.5.438 | Apache-2.0 | PDF to images and text (run inside the page, no worker) |
+| [jsQR](https://github.com/cozmo/jsQR) | 1.4.0 | Apache-2.0 | Reading QR codes |
 | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) | 1.4.4 | MIT | QR codes |
 | [@kenjiuno/msgreader](https://github.com/HiraokaHyperTools/msgreader) | 1.29.0 | Apache-2.0 | Reading Outlook .msg emails |
 | [@kenjiuno/decompressrtf](https://www.npmjs.com/package/@kenjiuno/decompressrtf) | 0.1.4 | BSD-2-Clause | Decompressing Outlook's RTF email bodies |

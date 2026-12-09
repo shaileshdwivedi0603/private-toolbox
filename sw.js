@@ -7,7 +7,7 @@
 // written by scripts/update_sw.py; check_site.py fails if they're out of date.
 
 // <precache>
-const VERSION = "f8e65f46a9b4";
+const VERSION = "01f2fad43167";
 const FILES = [
   "./",
   "manifest.webmanifest",
@@ -41,7 +41,10 @@ const FILES = [
   "tools/pdf/",
   "tools/pdf-pages/",
   "tools/pdf-stamp/",
+  "tools/pdf-to-images/",
+  "tools/pdf-to-text/",
   "tools/qr/",
+  "tools/qr-reader/",
   "tools/regex/",
   "tools/slo/",
   "tools/sql/",
@@ -81,6 +84,7 @@ const FILES = [
   "assets/js/lib/pages.js",
   "assets/js/lib/passwords.js",
   "assets/js/lib/pdfstamp.js",
+  "assets/js/lib/qrcontent.js",
   "assets/js/lib/reference.js",
   "assets/js/lib/rtf.js",
   "assets/js/lib/slo.js",
@@ -90,8 +94,10 @@ const FILES = [
   "assets/js/lib/toml.js",
   "assets/js/lib/units.js",
   "assets/js/lib/xml.js",
+  "assets/js/lib/zip.js",
   "assets/js/logo.js",
   "assets/js/netmeter.js",
+  "assets/js/pdfjs.js",
   "assets/js/recent.js",
   "assets/js/registry.js",
   "assets/js/shell.js",
@@ -123,7 +129,10 @@ const FILES = [
   "assets/js/tools/password.js",
   "assets/js/tools/pdf-pages.js",
   "assets/js/tools/pdf-stamp.js",
+  "assets/js/tools/pdf-to-images.js",
+  "assets/js/tools/pdf-to-text.js",
   "assets/js/tools/pdf.js",
+  "assets/js/tools/qr-reader.js",
   "assets/js/tools/qr.js",
   "assets/js/tools/regex.js",
   "assets/js/tools/slo.js",
@@ -139,10 +148,15 @@ const FILES = [
   "assets/vendor/decompressrtf.LICENSE.txt",
   "assets/vendor/js-yaml.LICENSE.txt",
   "assets/vendor/js-yaml.min.js",
+  "assets/vendor/jsQR.js",
+  "assets/vendor/jsqr.LICENSE.txt",
   "assets/vendor/msgreader.js",
   "assets/vendor/msgreader.LICENSE.txt",
   "assets/vendor/pdf-lib.LICENSE.txt",
   "assets/vendor/pdf-lib.min.js",
+  "assets/vendor/pdf.min.mjs",
+  "assets/vendor/pdf.worker.min.mjs",
+  "assets/vendor/pdfjs-dist.LICENSE.txt",
   "assets/vendor/qrcode-generator.LICENSE.txt",
   "assets/vendor/qrcode.js",
 ];

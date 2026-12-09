@@ -29,6 +29,8 @@ import { parseToml, toToml } from "../assets/js/lib/toml.js";
 import { query as jsonPath, parsePath } from "../assets/js/lib/jsonpath.js";
 import { validate } from "../assets/js/lib/jsonschema.js";
 import { parseMarkdown, toHtml } from "../assets/js/lib/markdown.js";
+import { makeZip, crc32 } from "../assets/js/lib/zip.js";
+import { describeQr } from "../assets/js/lib/qrcontent.js";
 import { MSG_FIXTURES } from "./fixtures/msg.js";
 import { EML_FIXTURES } from "./fixtures/eml.js";
 
@@ -860,6 +862,27 @@ test("markdown: nothing unsafe gets through", () => {
   eq(md("<script>alert(1)</script>"), '<pre class="md-html">&lt;script&gt;alert(1)&lt;/script&gt;</pre>\n');
   eq(md("a <b>c</b>"), "<p>a &lt;b&gt;c&lt;/b&gt;</p>\n");
   eq(md("![cat](https://x/cat.png)"), '<p><span class="md-image" title="Not loaded: https://x/cat.png">🖼 cat</span></p>\n');
+});
+// ---------- ZIP and QR contents ----------
+test("zip: CRC-32 and a readable archive layout", () => {
+  eq(crc32(new TextEncoder().encode("hello")).toString(16), "3610a686");
+  const zip = makeZip([{ name: "a.txt", bytes: new TextEncoder().encode("hello") }, { name: "पाठ.txt", bytes: new Uint8Array([1, 2]) }], new Date(2026, 11, 8, 10, 30));
+  const v = new DataView(zip.buffer);
+  eq([v.getUint32(0, true), v.getUint16(8, true), v.getUint32(18, true)], [0x04034b50, 0, 5]); // stored, 5 bytes
+  const end = zip.length - 22;
+  eq([v.getUint32(end, true), v.getUint16(end + 10, true)], [0x06054b50, 2]); // two entries
+  const cd = v.getUint32(end + 16, true);
+  eq([v.getUint32(cd, true), v.getUint16(cd + 8, true) & 0x0800], [0x02014b50, 0x0800]); // central directory, UTF-8 names
+});
+test("qr contents: links, Wi-Fi, contacts and 2FA secrets", () => {
+  const link = describeQr("https://bank.example.com.evil.io/login");
+  eq([link.kind, link.rows[0][1], !!link.warning, link.link], ["Link", "bank.example.com.evil.io", true, "https://bank.example.com.evil.io/login"]);
+  eq(describeQr("WIFI:T:WPA;S:My\\;Net;P:pa55;H:true;;").rows, [["Network name", "My;Net"], ["Password", "pa55"], ["Security", "WPA/WPA2/WPA3"], ["Hidden network", "Yes"]]);
+  eq(describeQr("BEGIN:VCARD\nVERSION:3.0\nFN:Asha Rao\nTEL;TYPE=CELL:+91 98765 43210\nEMAIL:asha@example.com\nEND:VCARD").rows,
+    [["Name", "Asha Rao"], ["Phone", "+91 98765 43210"], ["Email", "asha@example.com"]]);
+  eq(describeQr("mailto:a@b.co?subject=Hi").rows, [["To", "a@b.co"], ["Subject", "Hi"]]);
+  eq(describeQr("otpauth://totp/Site:asha?secret=JBSWY3DPEHPK3PXP").kind, "Two-factor login secret");
+  eq([describeQr("javascript:alert(1)").kind, describeQr("javascript:alert(1)").link], ["Text", undefined]);
 });
 test("detect: XML, SQL and TOML", () => {
   const first = (text) => detect(text)[0]?.slug;

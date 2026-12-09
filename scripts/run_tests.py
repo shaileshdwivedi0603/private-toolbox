@@ -43,7 +43,7 @@ def top_level_counters(browser, port):
     skip icon and manifest fetches) and reads the header's network counter."""
     problems = []
     with tempfile.TemporaryDirectory() as profile:
-        for path in ["/", "/privacy/", "/tools/pdf/", "/tools/msg/"]:
+        for path in ["/", "/privacy/", "/tools/pdf/", "/tools/msg/", "/tools/pdf-to-images/", "/tools/qr-reader/"]:
             dom = subprocess.run(
                 [browser, "--headless=new", "--disable-gpu", "--no-first-run", f"--user-data-dir={profile}",
                  "--virtual-time-budget=6000", "--dump-dom", f"http://127.0.0.1:{port}{path}"],
@@ -62,6 +62,25 @@ def top_level_counters(browser, port):
     return problems
 
 
+def header_checks(port):
+    """Headers that can't go in a page's <meta> tag: background workers get a policy
+    that blocks everything, and only the QR reader may ask for the camera."""
+    import urllib.request
+    problems = []
+    for path, name, expected in [
+        ("/assets/js/workers/regex-worker.js", "Content-Security-Policy", "default-src 'none'"),
+        ("/tools/qr-reader/", "Permissions-Policy", "camera=(self)"),
+        ("/tools/json/", "Permissions-Policy", "camera=()"),
+    ]:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}{path}") as response:
+            value = response.headers.get(name, "")
+        status = "ok" if expected in value else "FAIL"
+        print(f"{status:<6}{name} on {path}: {value}")
+        if status == "FAIL":
+            problems.append(path)
+    return problems
+
+
 def main():
     server = make_server(0)  # any free port
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -70,7 +89,9 @@ def main():
     with tempfile.TemporaryDirectory() as profile:
         browser = subprocess.Popen(
             [browser_path, "--headless=new", "--disable-gpu", "--no-first-run",
-             "--no-default-browser-check", f"--user-data-dir={profile}", url],
+             "--no-default-browser-check", f"--user-data-dir={profile}",
+             # a fake camera (a moving test pattern) with no permission prompt, for the QR reader test
+             "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", url],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
             finished = server.results_ready.wait(TIMEOUT)
@@ -84,6 +105,7 @@ def main():
     verdict, text = server.results
     print(text)
     counter_problems = top_level_counters(browser_path, server.server_port)
+    counter_problems += header_checks(server.server_port)
     server.shutdown()
     print(f"\n{verdict}" + (f", and the network counter was not 0 on {', '.join(counter_problems)}" if counter_problems else ""))
     return 0 if verdict.startswith("PASS") and not counter_problems else 1

@@ -21,6 +21,24 @@ HEADERS = {
     "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
     "Cache-Control": "no-store",
 }
+# Background workers don't inherit a page's <meta> policy: they get only the
+# headers sent with their own script. So worker scripts get a policy that
+# blocks everything, including network requests (the live hosting must match).
+WORKER_HEADERS = {"Content-Security-Policy": "default-src 'none'"}
+# The QR reader is the one page allowed to ask for the camera (the browser still asks the visitor)
+CAMERA_PAGES = ("/tools/qr-reader/", "/tools/qr-reader/index.html",
+                "/tests/index.html")  # the test page, so the reader can be tested in a frame with a fake camera
+CAMERA_HEADERS = {"Permissions-Policy": "camera=(self), microphone=(), geolocation=(), payment=()"}
+
+
+def headers_for(path):
+    """The security headers for one URL path."""
+    headers = dict(HEADERS)
+    if path.startswith("/assets/js/workers/"):
+        headers.update(WORKER_HEADERS)
+    if path in CAMERA_PAGES:
+        headers.update(CAMERA_HEADERS)
+    return headers
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -28,7 +46,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     # to run as a module with nosniff, so set the important types explicitly
     extensions_map = {
         **http.server.SimpleHTTPRequestHandler.extensions_map,
-        ".js": "text/javascript", ".css": "text/css", ".html": "text/html",
+        ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".html": "text/html",
         ".svg": "image/svg+xml", ".json": "application/json", ".txt": "text/plain",
     }
 
@@ -44,7 +62,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         super().do_GET()
 
     def end_headers(self):
-        for name, value in HEADERS.items():
+        for name, value in headers_for(urlsplit(self.path).path).items():
             self.send_header(name, value)
         super().end_headers()
 

@@ -21,6 +21,7 @@ function open(path) {
   return new Promise((resolve, reject) => {
     const frame = document.createElement("iframe");
     frame.width = 1280; frame.height = 900;
+    frame.allow = "camera"; // only the QR reader asks for it (with a fake camera in tests)
     frame.addEventListener("load", async () => {
       const win = frame.contentWindow, doc = frame.contentDocument;
       // record downloads instead of saving them
@@ -691,6 +692,74 @@ test("markdown: renders safely, with no network requests", async () => {
   type(p, "#input", "[x](javascript:alert(1)) ![remote](https://example.com/a.png) <img src=x onerror=alert(1)>");
   await waitFor(() => text(p, "#preview").includes("remote"), "the new preview");
   if (p.$("#preview a") || p.$("#preview img")) throw new Error("unsafe link or remote image rendered");
+  await expectNoNetwork(p);
+  close(p);
+});
+
+// ---------- Batch C ----------
+// A PDF with one line of text on each page, made with this test page's own pdf-lib
+async function textPdf(win, lines, name) {
+  const doc = await PDFLib.PDFDocument.create();
+  const font = await doc.embedFont(PDFLib.StandardFonts.Helvetica);
+  for (const line of lines) doc.addPage().drawText(line, { x: 50, y: 700, size: 24, font });
+  return new win.File([await doc.save()], name, { type: "application/pdf" });
+}
+
+test("pdf to images: renders pages and zips them, with no network requests", async () => {
+  const p = await open("../tools/pdf-to-images/");
+  drop(p, "#drop", [await textPdf(p.win, ["One", "Two"], "two.pdf")]);
+  await waitFor(() => !p.$("#convert").disabled, "the PDF to load");
+  p.$("#dpi").value = "96";
+  p.$("#convert").click();
+  await waitFor(() => p.doc.querySelectorAll("#results img").length === 2 && !p.$("#zip").hidden, "two page images", 20000);
+  const img = p.$("#results img");
+  await waitFor(() => img.naturalWidth > 0, "the first image to display");
+  if (Math.abs(img.naturalWidth - 794) > 2) throw new Error(`page width ${img.naturalWidth}px, expected 794 (A4, 8.27 in × 96 dpi)`);
+  p.$("#zip").click();
+  await waitFor(() => p.win.__downloads.length === 1, "the ZIP");
+  const zip = new Uint8Array(await p.win.__downloads[0].blob.arrayBuffer());
+  const asText = new TextDecoder("latin1").decode(zip);
+  if (zip[0] !== 0x50 || zip[1] !== 0x4b || !asText.includes("two-page-1.png") || !asText.includes("two-page-2.png")) throw new Error("bad ZIP");
+  await expectNoNetwork(p);
+  close(p);
+});
+
+test("pdf to text: extracts each page's text", async () => {
+  const p = await open("../tools/pdf-to-text/");
+  drop(p, "#drop", [await textPdf(p.win, ["Hello offgrid", "Second page"], "words.pdf")]);
+  await waitFor(() => p.$("#output").value.includes("Second page"), "the text", 20000);
+  if (p.$("#output").value !== "--- Page 1 ---\nHello offgrid\n\n--- Page 2 ---\nSecond page") throw new Error(JSON.stringify(p.$("#output").value));
+  drop(p, "#drop", [await makePdf(window, 1, "blank.pdf")]);
+  await waitFor(() => text(p, "#status").includes("No text found"), "the no-text message", 20000);
+  await expectNoNetwork(p);
+  close(p);
+});
+
+test("qr reader: reads a QR code from an image and explains it", async () => {
+  const p = await open("../tools/qr-reader/");
+  const qr = qrcode(0, "M");
+  qr.addData("WIFI:T:WPA;S:Home Net;P:pa55word;;");
+  qr.make();
+  const bytes = Uint8Array.from(atob(qr.createDataURL(6, 24).split(",")[1]), (c) => c.charCodeAt(0));
+  drop(p, "#drop", [new p.win.File([bytes], "wifi.gif", { type: "image/gif" })]);
+  await waitFor(() => !p.$("#result-panel").hidden, "the result", 10000);
+  const shown = text(p, "#result");
+  if (!shown.includes("Wi-Fi network") || !shown.includes("Home Net") || !shown.includes("pa55word")) throw new Error(shown);
+  drop(p, "#drop", [await textPdf(p.win, ["x"], "not-an-image.png")]);
+  await waitFor(() => text(p, "#image-status").includes("couldn't be read"), "the error");
+  await expectNoNetwork(p);
+  close(p);
+});
+
+test("qr reader: the camera starts, is scanned and stops, with nothing sent", async () => {
+  const p = await open("../tools/qr-reader/");
+  p.$("#start").click();
+  await waitFor(() => !p.$("#camera-box").hidden && p.$("#video").videoWidth > 0, "the camera picture", 10000);
+  if (!text(p, "#camera-status").includes("Point the camera")) throw new Error(text(p, "#camera-status"));
+  await sleep(600); // a few scans of the fake camera's test pattern (it has no QR code)
+  const stream = p.$("#video").srcObject;
+  p.$("#stop").click();
+  if (!stream || stream.getTracks().some((t) => t.readyState !== "ended") || !p.$("#camera-box").hidden) throw new Error("the camera didn't stop");
   await expectNoNetwork(p);
   close(p);
 });

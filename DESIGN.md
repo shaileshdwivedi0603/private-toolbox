@@ -1,6 +1,6 @@
 # The Offgrid Toolbox: Design
 
-**Status:** built and tested (38 tools). Source public on GitHub under the MIT license; not yet deployed.
+**Status:** built and tested (41 tools). Source public on GitHub under the MIT license; not yet deployed.
 
 ## 1. Goals
 
@@ -34,7 +34,7 @@ flowchart LR
 
 - **Live network counter** (`assets/js/netmeter.js`): a `PerformanceObserver` on Resource Timing counts every request the page makes after its `load` event, and `securitypolicyviolation` events count what the policy blocked. It shows "0 sent · 0 blocked". To keep it at a true zero, nothing is fetched after load: the tab icon and the manifest's icons are embedded as `data:` URLs (`scripts/make_icons.py`), and the regex worker is reused. The one documented exception is restarting the regex worker after stopping a runaway pattern.
 - **Paste anything** (`assets/js/lib/detect.js`): recognises JWTs, JSON, YAML, cron, IPv4/CIDR, Unix timestamps and ISO dates, availability targets, SHA hashes, links, Base64 and URL-encoded text. The chosen tool receives the text through this tab's `sessionStorage` and deletes the entry as soon as it reads it, so the text never appears in a URL or the history.
-- **Offline and installable**: `manifest.webmanifest` and a service worker (`sw.js`). The worker caches only the site's own files (about 70 files, 1.2 MB), network first so online visitors always get the latest version. `scripts/update_sw.py` writes its file list and a content-hash version; `check_site.py` fails if they're stale. Verified by loading the site, stopping the server completely, and opening a tool page, which still worked.
+- **Offline and installable**: `manifest.webmanifest` and a service worker (`sw.js`). The worker caches only the site's own files (about 150 files, 3.6 MB; PDF.js is 1.7 MB of that), network first so online visitors always get the latest version. `scripts/update_sw.py` writes its file list and a content-hash version; `check_site.py` fails if they're stale. Verified by loading the site, stopping the server completely, and opening a tool page, which still worked.
 
 ## 3. Security model
 
@@ -56,7 +56,10 @@ Other rules:
 - Only two things are stored, both in the visitor's own `localStorage`: the light/dark theme choice and the slugs of up to 6 recently used tools (`assets/js/recent.js`). Nothing a person types or opens is stored. No cookies, analytics or third-party requests. The "Paste anything" hand-off uses `sessionStorage` for a moment and is deleted on arrival; the service worker caches only the site's own files.
 - **One documented exception:** the Email to PDF page (`tools/msg/`, for Outlook .msg and standard .eml emails) adds `'unsafe-inline'` to `style-src` only, because HTML emails lay themselves out with inline styles. It's low risk: styles can't run code, and with `connect-src 'none'` and `img-src 'self' data: blob:` a style can't send anything anywhere. `check_site.py` allows exactly this difference on exactly this page. The email is shown in a frame sandboxed without `allow-scripts`; before display its scripts, event attributes (stripped before parsing, so even the parser's policy check never fires), forms and `javascript:` links are removed, remote images are removed and counted, and inline `cid:` images point to local `blob:` copies of its own attachments.
 - The service worker (`sw.js`) is the only code that calls `fetch`, and only for the site's own files. It runs outside the pages, so the pages' `connect-src 'none'` still applies to everything a tool does.
-- The hosting will add headers that can't go in a `<meta>` tag: `frame-ancestors 'none'`, HSTS, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` and a restrictive `Permissions-Policy`. `scripts/serve.py` sends the same set locally.
+- The hosting will add headers that can't go in a `<meta>` tag: `frame-ancestors 'none'`, HSTS, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` and a restrictive `Permissions-Policy`. `scripts/serve.py` sends the same set locally (`headers_for`), and `run_tests.py` checks it. Two path rules the hosting must copy:
+  - **Worker scripts** (`/assets/js/workers/*`) get `Content-Security-Policy: default-src 'none'`. A dedicated worker loaded from a URL doesn't inherit the page's `<meta>` policy; it is governed only by the headers sent with its own script. Without this header a worker could make network requests that the page's counter can't see.
+  - **The QR Code Reader** (`/tools/qr-reader/`) gets `Permissions-Policy: camera=(self)`; every other page gets `camera=()`. The browser still asks the visitor before the camera turns on. (`serve.py` also allows it on the test page, for the fake-camera test.)
+- **PDF.js runs in the page, not in a worker** (`assets/js/pdfjs.js`): its engine is imported as a module and handed to PDF.js as `globalThis.pdfjsWorker`, so the page's policy, including `connect-src 'none'`, applies to everything it does and the counter sees it. Both files are static imports, so they load with the page. No font, CMap or WebAssembly URLs are configured: PDF.js 6 generates no code (no `eval`), and the rare JPEG 2000 and JBIG2 images, which it decodes with WebAssembly, simply aren't drawn. `script-src` stays `'self'` (no `'wasm-unsafe-eval'`) on every page. OCR was left out for the same reason: Tesseract.js only runs as WebAssembly.
 
 ## 4. Testing
 
@@ -105,7 +108,8 @@ Alternatives at $0: Cloudflare Pages (supports custom headers) or GitHub Pages (
 
 - **Done (December 2026):** Priority 2 SRE tools (multi-format cron for Unix, Kubernetes, GitHub Actions, AWS EventBridge and Quartz; SLO burn-rate alerts; security headers checker; Kubernetes YAML checker; HTTP status codes and ports) and Batch A everyday tools (JSON ↔ CSV, CSV viewer, Markdown tables, UUID/ULID, passwords and secrets, word counter, case converter, lorem ipsum, number bases, units, colors and contrast). No new libraries and no policy changes.
 - **Done (December 2026), Batch B:** organize PDF pages, PDF page numbers and watermark, images to PDF, XML formatter, SQL formatter, JSON ↔ TOML, JSONPath tester, JSON Schema validator, Markdown preview. All written for this site rather than taken from libraries: the common JSON Schema validators generate code at run time (blocked by `script-src 'self'`), and our own Markdown renderer builds the preview from text nodes, shows raw HTML as text, drops `javascript:` links and never loads remote images (which would be network requests). XML is checked for well-formedness before the browser parses it, because the browser's error page uses an inline style that the policy blocks.
-- **Later (Batch C, changes the security setup):** PDF → images and text (PDF.js), QR reader, OCR (Tesseract.js, large download, needs WebAssembly).
+- **Done (December 2026), Batch C:** PDF to images (PNG/JPEG, all pages as a ZIP made by `lib/zip.js`), PDF to text, and a QR Code Reader (images, pasted pictures and the camera; `lib/qrcontent.js` explains links, Wi-Fi, contacts and 2FA secrets before anything is opened). No policy changes.
+- **Not planned:** OCR (needs WebAssembly, so `'wasm-unsafe-eval'`) and audio/video conversion (ffmpeg.wasm, about 30 MB, plus cross-origin isolation headers). Both would weaken the policy.
 - **Not planned:** Word/Excel/PowerPoint → PDF. High-quality conversion needs a server (LibreOffice), which would break the no-upload promise.
 - Installable offline app (service worker + manifest), so the tools work with no connection at all.
 - ~~Publish the source on GitHub and link it from the privacy page.~~ Done (MIT).

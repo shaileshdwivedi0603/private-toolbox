@@ -139,4 +139,13 @@ export const TOOLS = [
   { slug: "images-to-pdf", category: "files", icon: "🖨️", name: "Images to PDF",
     description: "Turn photos and scans (JPG, PNG, WebP) into one PDF, upright and in your order.",
     keywords: "image images jpg jpeg png webp photo scan to pdf convert combine" },
+  { slug: "pdf-to-images", category: "files", icon: "🖼️", name: "PDF to Images",
+    description: "Turn PDF pages into PNG or JPEG images, one page or all of them (as a ZIP).",
+    keywords: "pdf to image images png jpg jpeg convert page export render zip" },
+  { slug: "pdf-to-text", category: "files", icon: "📃", name: "PDF to Text",
+    description: "Copy all the text out of a PDF, page by page.",
+    keywords: "pdf to text extract copy text txt convert words" },
+  { slug: "qr-reader", category: "files", icon: "📷", name: "QR Code Reader",
+    description: "Read a QR code from a picture or your camera, and see what it holds before you open it.",
+    keywords: "qr qrcode reader scanner scan decode camera image wifi link read" },
 ];
