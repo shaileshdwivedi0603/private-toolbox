@@ -6,19 +6,20 @@ Free developer and everyday tools that run **entirely in your browser**. Nothing
 
 By Shailesh Dwivedi · Design and roadmap: [DESIGN.md](DESIGN.md)
 
-## Tools (v1)
+## Tools (29)
 
 | Category | Tools |
 |---|---|
-| Data & formats | JSON formatter & JSON ↔ YAML converter · Text diff · Regex tester |
-| SRE & DevOps | Cron generator & explainer · Timestamp converter · CIDR / subnet calculator · SLO & error budget calculator |
-| Encoding & security | JWT decoder · Base64 / URL / HTML encoder · SHA hash generator & checksum verifier |
+| Data & formats | JSON formatter & JSON ↔ YAML converter · Text diff · Regex tester · JSON ↔ CSV converter · CSV viewer · Markdown table generator |
+| SRE & DevOps | Cron generator & explainer (Unix, Kubernetes, GitHub Actions, AWS EventBridge, Quartz) · Timestamp converter · CIDR / subnet calculator · SLO & error budget calculator · SLO burn rate & alert calculator (with Prometheus rules) · Security headers checker · Kubernetes YAML checker · HTTP status codes & port numbers |
+| Encoding & security | JWT decoder · Base64 / URL / HTML encoder · SHA hash generator & checksum verifier · Password & secret generator · UUID & ULID generator |
+| Text & converters | Word & character counter · Case converter · Lorem ipsum generator · Number base converter · Unit converter · Color converter & contrast checker |
 | PDF & images | PDF merge & split · Email to PDF: Outlook .msg and .eml (with attachments) · Image compressor & converter · QR code generator |
 
 ## What makes it different
 
 - **A live network counter** on every page (🔒 0 sent · 0 blocked), read from the browser's own record of the page's requests, so visitors can watch it stay at zero while they work.
-- **Paste anything** on the home page: paste a JWT, JSON or YAML, a cron expression, a timestamp, Base64, an IP or CIDR block, a hash or a link, and it opens the right tool.
+- **Paste anything** on the home page: paste a JWT, JSON or YAML, a cron expression, a timestamp, Base64, an IP or CIDR block, a hash, a link, a Kubernetes manifest, response headers, a UUID, a color or CSV, and it opens the right tool.
 - **Works offline and installs as an app**: a service worker keeps a copy of the site's own files (under 1 MB). It never stores anything a person enters.
 - **No save or share links by design**, which is how other formatter sites leaked users' secrets.
 
@@ -36,11 +37,11 @@ python scripts/serve.py          # http://127.0.0.1:8090/
 python scripts/check_site.py     # static checks: same strict policy on every page, no inline code,
                                  # no third-party URLs, no network APIs, registry matches the files,
                                  # offline file list up to date
-python scripts/run_tests.py      # 73 browser tests in headless Edge/Chrome, plus the network
+python scripts/run_tests.py      # 128 browser tests in headless Edge/Chrome, plus the network
                                  # counter on real top-level pages
 ```
 
-`run_tests.py` runs the unit tests for the logic (cron, CIDR, diff, SLO, JWT, encoding, timestamps, page ranges, paste detection) and then opens every page and uses each tool: it really merges and splits PDFs, converts an image, generates QR downloads, hands pasted text to a tool, checks the offline copy, and checks that a runaway regex is stopped. Every page must load with **zero CSP violations and zero errors**, and the network counter must still read **0 sent · 0 blocked** after real use.
+`run_tests.py` runs the unit tests for the logic (cron in five formats, CIDR, diff, SLO and burn rates, security headers, Kubernetes checks, CSV, IDs, passwords, text, number bases, units, colors, JWT, encoding, timestamps, page ranges, paste detection) and then opens every page and uses each tool: it really merges and splits PDFs, converts an image, generates QR downloads, hands pasted text to a tool, checks the offline copy, and checks that a runaway regex is stopped. Every page must load with **zero CSP violations and zero errors**, and the network counter must still read **0 sent · 0 blocked** after real use.
 
 After changing any page or asset, run `python scripts/update_sw.py` to refresh the offline file list (`check_site.py` reminds you). `python scripts/make_icons.py [LETTERS]` redraws and embeds the app icons, for example after a rename.
 
@@ -83,7 +84,7 @@ tests/                     unit and page tests
 | Library | Version | License | Used for |
 |---|---|---|---|
 | [pdf-lib](https://github.com/Hopding/pdf-lib) | 1.17.1 | MIT | PDF merge and split |
-| [js-yaml](https://github.com/nodeca/js-yaml) | 4.1.0 | MIT | JSON ↔ YAML |
+| [js-yaml](https://github.com/nodeca/js-yaml) | 4.1.0 | MIT | JSON ↔ YAML, Kubernetes YAML checker |
 | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) | 1.4.4 | MIT | QR codes |
 | [@kenjiuno/msgreader](https://github.com/HiraokaHyperTools/msgreader) | 1.29.0 | Apache-2.0 | Reading Outlook .msg emails |
 | [@kenjiuno/decompressrtf](https://www.npmjs.com/package/@kenjiuno/decompressrtf) | 0.1.4 | BSD-2-Clause | Decompressing Outlook's RTF email bodies |

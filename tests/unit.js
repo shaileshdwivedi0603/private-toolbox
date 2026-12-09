@@ -1,5 +1,5 @@
 // Unit tests for the logic modules. Runs in the browser (tests/index.html).
-import { parseCron, describeCron, nextRuns, CronError } from "../assets/js/lib/cron.js";
+import { parseCron, describeCron, nextRuns, convertCron, cronNotes, CronError } from "../assets/js/lib/cron.js";
 import { parseCidr, intToIp, contains, ipToInt } from "../assets/js/lib/cidr.js";
 import { diffLines, summarize } from "../assets/js/lib/diff.js";
 import { allowedDowntime, errorBudget, formatDuration, parseDuration } from "../assets/js/lib/slo.js";
@@ -11,6 +11,17 @@ import { detect } from "../assets/js/lib/detect.js";
 import { codepageLabel, rtfToHtml } from "../assets/js/lib/rtf.js";
 import { readMsg, buildEmailDocument } from "../assets/js/lib/email.js";
 import { readEml, isOutlookMsg, decodeHeader, parseParams, parseAddresses } from "../assets/js/lib/mime.js";
+import { burnRate, parseErrorRate, alertThresholds, prometheusRules } from "../assets/js/lib/slo.js";
+import { checkHeaders, parseHeaders, suggestedHeaders } from "../assets/js/lib/headers.js";
+import { checkManifests, splitDocuments } from "../assets/js/lib/k8s.js";
+import { parseCsv, toCsv, csvToJson, jsonToCsv, detectDelimiter, toMarkdownTable, parseMarkdownTable } from "../assets/js/lib/csv.js";
+import { uuidv4, uuidv7, ulid, inspectId } from "../assets/js/lib/ids.js";
+import { makePassword, makeSecret, randomBelow, entropyBits } from "../assets/js/lib/passwords.js";
+import { countText, smsParts, splitWords, CASES, convertCase, topWords, lorem } from "../assets/js/lib/text.js";
+import { parseNumber, toBase, twosComplement, asSigned, group } from "../assets/js/lib/base.js";
+import { convert, formatNumber } from "../assets/js/lib/units.js";
+import { parseColor, formats, contrast, readableVariant, rgbToOklch } from "../assets/js/lib/color.js";
+import { findStatus, findPorts } from "../assets/js/lib/reference.js";
 import { MSG_FIXTURES } from "./fixtures/msg.js";
 import { EML_FIXTURES } from "./fixtures/eml.js";
 
@@ -94,6 +105,61 @@ test("cron: next runs in local time are whole minutes in the future", () => {
     if (r <= from || r.getSeconds() !== 0) throw new Error(`run ${i} is ${r}`);
     if (i && r - runs[i - 1] !== 60_000) throw new Error("runs should be one minute apart");
   });
+});
+test("cron formats: each format's rules and errors", () => {
+  eq([...parseCron("cron(0 9 ? * 2-6 *)", "aws").dow], [1, 2, 3, 4, 5]); // AWS: 1 = Sunday
+  eq([...parseCron("0 0 9 ? * MON-FRI", "quartz").dow], [1, 2, 3, 4, 5]); // Quartz year is optional
+  eq([...parseCron("'30 5 * * 1,3'", "github").minute], [30]); // quotes from a workflow file
+  eq([...parseCron("0 0 ? * *", "k8s").dom].length, 31);
+  throws(() => parseCron("cron(0 9 * * MON *)", "aws"), /needs \? in day-of-month or day-of-week/);
+  throws(() => parseCron("cron(0 9 ? * ? *)", "aws"), /Only one/);
+  throws(() => parseCron("0 9 * * 1-5", "aws"), /found 5.*standard cron/);
+  throws(() => parseCron("0 0 9 * * ?"), /found 6.*Quartz/);
+  throws(() => parseCron("* * * * 7", "k8s"), /Use 0 or SUN/);
+  throws(() => parseCron("cron(0 9 ? * 0 *)", "aws"), /1 is Sunday/);
+  throws(() => parseCron("CRON_TZ=UTC 0 * * * *", "k8s"), /spec\.timeZone/);
+  throws(() => parseCron("@daily", "github"), /doesn't accept @/);
+  throws(() => parseCron("0 0 L * *"), /works in Quartz and AWS/);
+  throws(() => parseCron("rate(1 minutes)", "aws"), /singular/);
+});
+test("cron formats: descriptions with seconds, years and L, W, #", () => {
+  eq(describeCron("0 0 12 L * ?", "quartz"), "At 12:00, on the last day of the month.");
+  eq(describeCron("cron(0 9 ? * 6L *)", "aws"), "At 09:00, on the last Friday of the month.");
+  eq(describeCron("cron(0 9 ? * 2#1 *)", "aws"), "At 09:00, on the first Monday of the month.");
+  eq(describeCron("0 0 9 15W * ?", "quartz"), "At 09:00, on the weekday (Monday to Friday) nearest day 15 of the month.");
+  eq(describeCron("*/20 * * * * ?", "quartz"), "Every 20 seconds.");
+  eq(describeCron("30 0 9 * * ?", "quartz"), "At 09:00:30.");
+  eq(describeCron("0 0/15 9-17 ? * MON-FRI", "quartz"), "Every 15 minutes, between 09:00 and 17:59, on Monday through Friday.");
+  eq(describeCron("cron(0 0 1 1 ? 2030-2032)", "aws"), "At 00:00, on day 1 of the month, in January, in 2030 through 2032.");
+  eq(describeCron("rate(5 minutes)", "aws"), "Every 5 minutes, counted from when the rule is created.");
+});
+test("cron formats: next runs with L, W, #, seconds and years (UTC)", () => {
+  const from = new Date("2026-12-07T10:07:30Z"); // a Monday
+  const utc = (dialect) => ({ utc: true, dialect });
+  eq(iso(nextRuns("0 0 12 L * ?", from, 2, utc("quartz"))), ["2026-12-31T12:00", "2027-01-31T12:00"]);
+  eq(iso(nextRuns("cron(0 9 ? * 6L *)", from, 2, utc("aws"))), ["2026-12-25T09:00", "2027-01-29T09:00"]);
+  eq(iso(nextRuns("cron(0 9 ? * 2#1 *)", from, 2, utc("aws"))), ["2027-01-04T09:00", "2027-02-01T09:00"]);
+  eq(iso(nextRuns("0 0 9 LW * ?", from, 2, utc("quartz"))), ["2026-12-31T09:00", "2027-01-29T09:00"]);
+  eq(nextRuns("*/20 * * * * ?", from, 3, utc("quartz")).map((d) => d.toISOString().slice(11, 19)), ["10:07:40", "10:08:00", "10:08:20"]);
+  eq(iso(nextRuns("cron(0 0 1 1 ? 2030)", from, 3, utc("aws"))), ["2030-01-01T00:00"]);
+  eq(nextRuns("rate(5 minutes)", from, 3, utc("aws")), []);
+});
+test("cron formats: converting between formats", () => {
+  eq(convertCron("0 9 * * 1-5", "unix", "aws"), "cron(0 9 ? * MON-FRI *)");
+  eq(convertCron("*/15 * * * *", "unix", "quartz"), "0 0/15 * * * ?");
+  eq(convertCron("0 0/15 9-17 ? * MON-FRI", "quartz", "github"), "*/15 9-17 * * MON-FRI");
+  eq(convertCron("@daily", "unix", "aws"), "cron(0 0 * * ? *)");
+  eq(convertCron("5/10 * * * *", "unix", "github"), "5-59/10 * * * *");
+  eq(convertCron("cron(0 9 ? * 6L *)", "aws", "quartz"), "0 0 9 ? * 6L");
+  throws(() => convertCron("0 0 1,15 * 1", "unix", "aws"), /two schedules/);
+  throws(() => convertCron("0 0 12 L * ?", "quartz", "unix"), /no L, W or #/);
+  throws(() => convertCron("*/20 * * * * ?", "quartz", "k8s"), /no seconds/);
+});
+test("cron formats: notes on time zones and limits", () => {
+  const github = cronNotes("* * * * *", "github").join(" ");
+  if (!github.includes("UTC") || !github.includes("at most once every 5 minutes; this asks for every minute")) throw new Error(github);
+  if (!cronNotes("0 0 1 * 1", "unix").join(" ").includes("EITHER")) throw new Error("no either-day note");
+  if (cronNotes("0 0 1 * *", "unix").join(" ").includes("EITHER")) throw new Error("unexpected either-day note");
 });
 
 // ---------- CIDR ----------
@@ -218,6 +284,20 @@ test("detect: recognises each kind of pasted value", () => {
   eq(first("https://example.com/a?b=1"), ["qr", {}]);
   eq(first("aGVsbG8gd29ybGQ="), ["encode", { mode: "base64", action: "decode" }]);
   eq(first("a%20b%26c"), ["encode", { mode: "url", action: "decode" }]);
+});
+test("detect: the newer tools", () => {
+  const first = (text) => { const f = detect(text)[0]; return f ? [f.slug, f.options] : null; };
+  eq(first("cron(0 9 ? * MON-FRI *)"), ["cron", { dialect: "aws" }]);
+  eq(first("0 0/15 * * * ?"), ["cron", { dialect: "quartz" }]);
+  eq(first("apiVersion: v1\nkind: Service\nmetadata:\n  name: web"), ["k8s", {}]);
+  eq(first("HTTP/2 200\ncontent-type: text/html"), ["headers", {}]);
+  eq(first("content-type: text/html\nstrict-transport-security: max-age=1\nx-frame-options: DENY"), ["headers", {}]);
+  eq(first("f47ac10b-58cc-4372-a567-0e02b2c3d479"), ["uuid", {}]);
+  eq(first("01ARZ3NDEKTSV4RRFFQ69G5FAV"), ["uuid", {}]);
+  eq(first("#1f6feb"), ["color", {}]);
+  eq(first("0xff"), ["base", {}]);
+  eq(first("503"), ["http-ports", {}]);
+  eq(first("name,city\nAsha,Pune\nRavi,Delhi"), ["csv", {}]);
 });
 test("detect: no guess for ordinary text, invalid JSON or empty input", () => {
   eq(detect("hello there, how are you?"), []);
@@ -353,4 +433,244 @@ test("time: time zones", () => {
   eq(inZone(d, "Asia/Kolkata"), "2026-12-07 20:00:00 UTC+5:30");
   eq(inZone(d, "America/Chicago"), "2026-12-07 08:30:00 UTC-6");
   eq(inZone(new Date("2026-07-07T14:30:00Z"), "America/Chicago"), "2026-07-07 09:30:00 UTC-5"); // daylight time
+});
+
+// ---------- SLO burn rate ----------
+const near = (a, b, what = "", tolerance = 1e-9) => { if (Math.abs(a - b) > tolerance) throw new Error(`${what} expected ${b}, got ${a}`); };
+test("burn rate: rates, thresholds and Prometheus rules", () => {
+  near(burnRate(99.9, 1), 10);
+  eq([parseErrorRate("25/10000"), parseErrorRate("0.5%"), parseErrorRate("2")], [0.25, 0.5, 2]);
+  throws(() => parseErrorRate("lots"), /percentage/);
+  throws(() => parseErrorRate("5/0"), /can't be 0/);
+  const t = alertThresholds(99.9, 30 * 86400);
+  t.forEach((p, i) => { near(p.burn, [14.4, 6, 1][i], "burn"); near(p.errorRatePercent, [1.44, 0.6, 0.1][i], "error rate"); });
+  const rules = prometheusRules(99.9, 30 * 86400, 'errors{code=~"5.."}', "requests", "api");
+  for (const s of ["> (14.4 * 0.001)", "[1h]", "[5m]", "[3d]", "severity: ticket", "alert: api_error_budget_burn_page_1"]) {
+    if (!rules.includes(s)) throw new Error(`rules lack ${s}`);
+  }
+});
+
+// ---------- security headers ----------
+const GOOD_HEADERS = `strict-transport-security: max-age=63072000; includeSubDomains; preload
+content-security-policy: default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'
+x-content-type-options: nosniff
+referrer-policy: strict-origin-when-cross-origin
+permissions-policy: camera=()
+cross-origin-opener-policy: same-origin`;
+const BAD_HEADERS = `HTTP/2 200
+server: nginx/1.18.0
+x-powered-by: Express
+strict-transport-security: max-age=86400
+content-security-policy: default-src 'self'; script-src 'self' 'unsafe-inline'
+set-cookie: session=abc; Path=/; HttpOnly`;
+test("headers: a strong set grades A+", () => {
+  const r = checkHeaders(GOOD_HEADERS);
+  eq([r.grade, r.score], ["A+", 100]);
+  eq(r.findings.filter((f) => f.level === "bad" || f.level === "warn").length, 0);
+});
+test("headers: weak headers are flagged, with fixes", () => {
+  const r = checkHeaders(BAD_HEADERS);
+  eq(r.grade, "F");
+  const find = (header) => r.findings.filter((f) => f.header.startsWith(header));
+  eq(find("Content-Security-Policy")[0].level, "bad");
+  if (!/unsafe-inline/.test(find("Content-Security-Policy")[0].message)) throw new Error("CSP message");
+  eq(find("Clickjacking")[0].level, "bad");
+  eq(find("Server")[0].level, "warn");
+  eq(find("Set-Cookie: session")[0].level, "warn");
+  const fixes = suggestedHeaders(r.findings);
+  if (!fixes.includes("X-Content-Type-Options: nosniff") || !fixes.includes("X-Frame-Options: DENY")) throw new Error(fixes.join("|"));
+});
+test("headers: redirects, cookies and errors", () => {
+  const p = parseHeaders("HTTP/1.1 301 Moved Permanently\nLocation: https://x/\n\nHTTP/2 200\nserver: a");
+  eq([p.status, p.headers.length, p.redirects], ["HTTP/2 200", 1, 1]);
+  const r = checkHeaders("set-cookie: id=1; SameSite=None; HttpOnly");
+  eq(r.findings.find((f) => f.header === "Set-Cookie: id").level, "bad");
+  throws(() => checkHeaders("just some text"), /No headers found/);
+});
+
+// ---------- Kubernetes ----------
+const yaml = window.jsyaml;
+const MANIFESTS = `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: web
+          image: nginx:latest
+          env:
+            - name: DB_PASSWORD
+              value: hunter2
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  selector:
+    app: wbe
+  ports:
+    - port: 80
+---
+apiVersion: networking.k8s.io/v1beta1
+kind: Ingress
+metadata:
+  name: web
+`;
+test("k8s: finds the common problems", () => {
+  const { documents, counts } = checkManifests(MANIFESTS, yaml);
+  eq(documents.map((d) => `${d.kind} ${d.name} @${d.line}`), ["Deployment web @1", "Service web @22", "Ingress web @32"]);
+  const text = (d) => d.findings.map((f) => `${f.level}: ${f.message}`).join("\n");
+  for (const s of [":latest", "DB_PASSWORD", "No memory limit", "readinessProbe", "non-root"]) {
+    if (!text(documents[0]).includes(s)) throw new Error(`Deployment findings lack ${s}`);
+  }
+  if (!/^warn: Selects no pods/m.test(text(documents[1]))) throw new Error(text(documents[1]));
+  if (!/^error: .*removed in Kubernetes 1\.22\. Use networking\.k8s\.io\/v1/m.test(text(documents[2]))) throw new Error(text(documents[2]));
+  eq(counts.error, 1);
+});
+test("k8s: selector mismatch, bad names, YAML errors and document lines", () => {
+  const bad = checkManifests("apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: Web_App\nspec:\n  selector:\n    matchLabels: {app: a}\n  template:\n    metadata: {labels: {app: b}}\n    spec:\n      containers: [{name: c, image: 'x:1'}]\n", yaml);
+  const msgs = bad.documents[0].findings.map((f) => f.message).join("\n");
+  if (!msgs.includes("Doesn't match the pod template's labels") || !msgs.includes("isn't a valid name")) throw new Error(msgs);
+  const broken = checkManifests("a: 1\n---\nkind: [unclosed\n", yaml);
+  if (!/^YAML error on line \d+/.test(broken.documents[1].findings[0].message)) throw new Error(broken.documents[1].findings[0].message);
+  eq(splitDocuments("---\na: 1\n---\n# c\n---\nb: 2\n").map((d) => d.line), [2, 6]);
+});
+
+// ---------- CSV and Markdown tables ----------
+test("csv: quotes, line breaks inside quotes, delimiters and errors", () => {
+  eq(parseCsv('a,b\n"x, y","he said ""hi"""\n1,\n'), [["a", "b"], ["x, y", 'he said "hi"'], ["1", ""]]);
+  eq(parseCsv('a\r\n"line1\nline2"\r\n'), [["a"], ["line1\nline2"]]);
+  throws(() => parseCsv('a,"b\n'), /starts on line 1/);
+  eq([detectDelimiter("a;b;c\n1;2;3"), detectDelimiter("a\tb\n1\t2"), detectDelimiter("a,b\n1,2")], [";", "\t", ","]);
+  eq(toCsv([["a", "b,c", 'q"'], [1, null, " x"]]), 'a,"b,c","q"""\n1,," x"\n');
+});
+test("csv: CSV ↔ JSON", () => {
+  eq(csvToJson("name,age,ok\nAsha,30,true\nRavi,007,\n"), [{ name: "Asha", age: 30, ok: true }, { name: "Ravi", age: "007", ok: "" }]);
+  eq(csvToJson("a,a,\n1,2,3"), [{ a: 1, a_2: 2, column_3: 3 }]);
+  eq(jsonToCsv([{ a: 1, b: { c: 2 } }, { a: 3, d: [1, 2] }]), 'a,b.c,d\n1,2,\n3,,"[1,2]"\n');
+  throws(() => jsonToCsv([1, 2]), /list of objects/);
+});
+test("csv: Markdown tables both ways", () => {
+  const md = toMarkdownTable([["Name", "Age"], ["Asha", "30"]], ["", "right"]);
+  eq(md, "| Name | Age |\n| ---- | --: |\n| Asha |  30 |\n");
+  eq(parseMarkdownTable(md), { rows: [["Name", "Age"], ["Asha", "30"]], align: ["", "right"] });
+  eq(toMarkdownTable([["a|b"]]), "| a\\|b |\n| ---- |\n");
+  throws(() => parseMarkdownTable("just text\nmore"), /Not a Markdown table/);
+});
+
+// ---------- IDs ----------
+const fixedBytes = (value) => (n) => new Uint8Array(n).fill(value);
+test("ids: UUID v4, v7 and ULID layout", () => {
+  eq(uuidv4(fixedBytes(0xff)), "ffffffff-ffff-4fff-bfff-ffffffffffff");
+  eq(uuidv7(1700000000000, fixedBytes(0)), "018bcfe5-6800-7000-8000-000000000000");
+  const id = ulid(1700000000000, fixedBytes(0));
+  eq([id.length, id.endsWith("0".repeat(16)), inspectId(id).time.getTime()], [26, true, 1700000000000]);
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(uuidv4())) throw new Error("bad random v4");
+});
+test("ids: decoding versions and times (RFC 9562 examples)", () => {
+  const at = "2022-02-22T19:22:22.000Z";
+  eq(inspectId("C232AB00-9414-11EC-B3C8-9F6BDECED846").time.toISOString(), at);
+  eq(inspectId("1EC9414C-232A-6B00-B3C8-9F6BDECED846").time.toISOString(), at);
+  const v7 = inspectId("{017F22E2-79B0-7CC3-98C4-DC0C0C07398F}");
+  eq([v7.time.toISOString(), v7.version.startsWith("version 7"), v7.variant.startsWith("RFC")], [at, true, true]);
+  eq(inspectId("00000000-0000-0000-0000-000000000000").version, "the nil UUID (all zeros)");
+  throws(() => inspectId("not-an-id"), /isn't a UUID/);
+});
+
+// ---------- passwords ----------
+test("passwords: unbiased picks, character sets and secrets", () => {
+  const seq = (...values) => { let i = 0; return () => [values[i++]]; };
+  eq(randomBelow(10, seq(5)), 5);
+  eq(randomBelow(10, seq(4294967295, 7)), 7); // the top of the range is redrawn
+  const pw = makePassword(12, { symbols: false });
+  if (!/^[A-Za-z0-9]{12}$/.test(pw) || !/[a-z]/.test(pw) || !/[A-Z]/.test(pw) || !/\d/.test(pw)) throw new Error(pw);
+  if (/[Il1O0o|]/.test(makePassword(64, { avoidAmbiguous: true }))) throw new Error("look-alike characters");
+  throws(() => makePassword(12, { lower: false, upper: false, digits: false, symbols: false }), /at least one/);
+  eq(makeSecret(32, "hex", fixedBytes(0)), "00".repeat(32));
+  eq(makeSecret(8, "base64url", () => new Uint8Array([251, 255, 191, 0, 0, 0, 0, 0])), "-_-_AAAAAAA");
+  eq(entropyBits(10, 64), 60);
+});
+
+// ---------- text ----------
+test("text: counts, SMS parts and top words", () => {
+  const c = countText("Hello world. How are you?\n\nNew paragraph here.");
+  eq([c.words, c.sentences, c.paragraphs, c.lines], [8, 3, 2, 3]);
+  eq(countText("👍🏽 ok").characters, 4);
+  eq([smsParts("hello").messages, smsParts("a".repeat(160)).messages, smsParts("a".repeat(161)).messages], [1, 1, 2]);
+  eq(smsParts("नमस्ते").encoding, "Unicode (UCS-2)");
+  eq(topWords("the cat and the cat sat"), [["cat", 2], ["sat", 1]]);
+});
+test("text: case conversion", () => {
+  eq(splitWords("HTTPServer_error-codeId"), ["HTTP", "Server", "error", "code", "Id"]);
+  const conv = (name, text) => convertCase(text, CASES.find((c) => c[0] === name)[1]);
+  eq(conv("camelCase", "user account ID"), "userAccountId");
+  eq(conv("snake_case", "userAccountID"), "user_account_id");
+  eq(conv("CONSTANT_CASE", "max-retry count"), "MAX_RETRY_COUNT");
+  eq(conv("kebab-case", "Hello World\nfoo bar"), "hello-world\nfoo-bar");
+  eq(conv("Title Case", "the lord of the rings"), "The Lord of the Rings");
+  eq(conv("Sentence case", "HELLO WORLD. i am here"), "Hello world. I am here");
+});
+test("text: lorem ipsum", () => {
+  eq(lorem(3, "words", { random: () => 0 }), "Lorem ipsum dolor");
+  const p = lorem(2, "paragraphs", { random: () => 0.5 });
+  eq([p.split("\n\n").length, p.startsWith("Lorem ipsum dolor sit amet, consectetur adipiscing elit.")], [2, true]);
+  throws(() => lorem(0), /1 to 1000/);
+});
+
+// ---------- number bases ----------
+test("base: parsing, converting and two's complement", () => {
+  eq([parseNumber("0xff", 16), parseNumber("1111_0000", 2), parseNumber("-z", 36), parseNumber("123456789012345678901234567890", 10) * 2n].map(String),
+    ["255", "240", "-35", "246913578024691357802469135780"]);
+  throws(() => parseNumber("12", 2), /isn't a digit in base 2/);
+  eq([toBase(255n, 2), toBase(255n, 16)], ["11111111", "ff"]);
+  eq([String(twosComplement(-1n, 8)), twosComplement(256n, 8), String(asSigned(255n, 8))], ["255", null, "-1"]);
+  eq([group("11010110", 4), group("101", 4)], ["1101 0110", "101"]);
+});
+
+// ---------- units ----------
+test("units: conversions and formatting", () => {
+  near(convert(1, "mi", "km", "length"), 1.609344);
+  near(convert(100, "°C", "°F", "temperature"), 212);
+  near(convert(-40, "°F", "°C", "temperature"), -40);
+  throws(() => convert(-300, "°C", "K", "temperature"), /absolute zero/);
+  eq(formatNumber(convert(1, "GiB", "MB", "data")), "1,073.741824");
+  eq([formatNumber(0.1 + 0.2), formatNumber(1e-9), formatNumber(0)], ["0.3", "1e-9", "0"]);
+});
+
+// ---------- colours ----------
+test("color: parsing and formats", () => {
+  eq(parseColor("#1f6feb"), { r: 31, g: 111, b: 235, a: 1 });
+  eq(parseColor("#fff8").a, 0.533);
+  eq(parseColor("rgb(255 0 0 / 50%)"), { r: 255, g: 0, b: 0, a: 0.5 });
+  eq(parseColor("hsl(120, 100%, 25%)"), { r: 0, g: 128, b: 0, a: 1 });
+  eq(parseColor("not a color"), null);
+  const f = Object.fromEntries(formats({ r: 255, g: 0, b: 0, a: 1 }));
+  eq([f.HEX, f.HSL, f.RGB], ["#ff0000", "hsl(0 100% 50%)", "rgb(255 0 0)"]);
+  const ok = rgbToOklch({ r: 255, g: 0, b: 0 });
+  near(ok.l, 62.8, "L", 0.1); near(ok.c, 0.2577, "C", 0.001); near(ok.h, 29.2, "H", 0.2);
+});
+test("color: WCAG contrast", () => {
+  near(contrast({ r: 0, g: 0, b: 0, a: 1 }, { r: 255, g: 255, b: 255, a: 1 }), 21);
+  near(contrast(parseColor("#777"), parseColor("#fff")), 4.48, "#777 on white", 0.01);
+  const better = readableVariant(parseColor("#999"), parseColor("#fff"));
+  if (contrast(better, parseColor("#fff")) < 4.5) throw new Error("suggestion doesn't pass");
+});
+
+// ---------- HTTP codes and ports ----------
+test("reference: search status codes and ports", () => {
+  const codes = findStatus("50").map((s) => s.code);
+  eq([codes.includes(502), codes.includes(504), codes.includes(404)], [true, true, false]);
+  eq(findStatus("rate limit").map((s) => s.code), [429]);
+  eq(findPorts("6443")[0].service, "Kubernetes API server");
+  eq(findPorts("redis").map((p) => p.port), [6379]);
 });

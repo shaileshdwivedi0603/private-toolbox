@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; worker-src 'self' blob:; manifest-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1f6feb">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAFFElEQVR42sWX3YtdVxnGf+9aa+99zpmvijOT5rPttFGjpFIxkgsVi4RWNJJaQumFXkTBQAy2Be8K/QOEUBj1RhAUQaE30SjVIrmJtpQKbRNb2xoCmUkmbRJPMl/nY++91tuLtc+ZycdMpp0RN2zYPGed9bzreZ/1rncJAAfV8oL4rUent7l0+KgE3a/qH0CDA4T1PYqYUsSeVSMnynxu8uLk9gs9Tul93POjiwckHf652HSL+g7qczbyEZsitob6fEbzuSPnf7b1OAfVCsD2o1f229rgH/E5WnZLwCIiGxqBqgJeXOawKb6z8O3pybETsuOpy5tFzWmx6aiWHY+IXS+XERCBEEBvDcSLq1n1+VWV8KCRwDMmHRrVsr0h5CKw0FVmW0pQsOaWAVbLtjfp0KgEnjEgB9S3FTGyEeSdQvnqZ1K+9VCGMTDbUm5JphhR31aQAw50Qn0h63W7CBQljA0ZfnN4mEYqnLvs+cXfWvz2Hx0aqRCW8mHUF4BOGETMahNbA656exotx3qrMwKtXHn08xmZE9q5MjFueWJvDR9WjNq4O63s2qISqglqKdQSobmgaLWaRgZZIpW/4OFdCdZA6iL2wqtdSl8FqrfO71bfOfD9r9XZ+oko0sm3c944X/LUow1GGlHSP7/e5d8znnoKjUw49mKLubbyyO6MIih/PdNloHaD/HcOwAi0c2XnZsdPnxzs47u3O4692OK57wz0sR2fNPzgl/PUUyF18K/pkh/+ap77N7VwBq7OK6mjr9iaFVAgteAD5KViJH7XEsjLiCUuStvzgSrUU6GRwfvXY95WI181ABFoF4o1cdIewXwnrqiX47ysJjI3pi51S9+r7p57fnzltkMEKDx84T7HphEDCm9MlVxsBr7y6YThhhACvHau4MpcoFtWHlPIkhj0nchXVSBUq/jSRMLmuwxKrHDNhcDeBxKG6pFg5lqU+iffHCBL4n9//0qHl/9T3Lz3P5oJW4Wya4vj2QNLhvvU3Y7F7iJPf6PRxzIHp94t+O6Xa30sdXDyrYKB7PZbb80mtCYqUfgYVLdUEgtlgG4RiXyI4woff89cTM1az1K3IrnAQicWnKwatdhRmgsaq2AWsbm20lyMgSXxdOd6S9dewlc0ocRV3jtmGB+OFn9nxnNtMfC5bY6RuuAV3rpQ0s7hwR2OegJeYy0ow1Lp/sgKCFHawZpw+OsN7h6JAfzp9S4vnck5sq/BYCYo8OtTbc5+4Dmyr16dDcLvXunwlze7DGQf04QikBfKzk2W7y0zVz0Vppuex/dkfezKXODv7+Xsf2gJK7zyh392Gaytw4S9QJabsJMvVcRuCYmNZAClh05lwqLU9ZvQSKx6pV8y4XxH+e9CrI6NNGKzrcqYFgYrEzYXN8KEQBHgs1sso0OxEL0zU/LBrPLF+xyD1Ql3eqpkoavsmUjIXFTs9HTJfDvuFv24AfSCaBdRhdgPCImFxW7VIwg0UsFIxPo9QirYNZDHFKiGlboirSbr5TNoPFwGs2VY1fkO1aXf0922G759wxEMyDmxiQJhpTPBh/j2VngDtoz0ZmyVJ0ROOWdAj4utCxrW7px1X1KCiq0L6HGjhmMhn78qrm5R9f97cvXi6jbk81fVcMxMPT9+KQQ9hE0Ql1lUy+oaxYZfzVRLcZnFJoSgh6aeH79kOKh2enLshLabj4GZMdmIE5fJRvOLy8RkIw7MjLabj01Pjp3oX07/n9fzDwFdcYnqptu3pAAAAABJRU5ErkJggg==" type="image/png" sizes="32x32">
+<title>Unit Converter · Offgrid Toolbox</title>
+<meta name="description" content="Convert length, weight, temperature, volume, area, speed, time, data size, pressure and energy units, all at once.">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script src="../../assets/js/theme.js"></script>
+<script type="module" src="../../assets/js/shell.js"></script>
+<script type="module" src="../../assets/js/tools/units.js"></script>
+</head>
+<body data-root="../../" data-tool="units">
+<div id="site-header"></div>
+<div class="layout">
+<main id="main">
+  <h1>Unit Converter</h1>
+  <p class="lede">Convert length, weight, temperature, volume, area, speed, time, data size, pressure and energy, and see every unit at once.</p>
+  <noscript><p>This tool needs JavaScript, which runs only on your device.</p></noscript>
+  <div class="panel">
+    <div class="chips" id="categories" role="group" aria-label="What to convert"></div>
+    <div class="grid-2">
+      <div class="field">
+        <label for="value">Value</label>
+        <input type="text" id="value" class="big" value="1" inputmode="decimal" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="from">From</label>
+        <select id="from"></select>
+      </div>
+    </div>
+    <p class="status" id="status" role="status"></p>
+    <div class="table-wrap" id="results"></div>
+  </div>
+</main>
+<aside class="rail" id="rail" aria-label="About this tool"></aside>
+</div>
+<aside class="slot-banner" id="slot-banner" aria-label="Support"></aside>
+<div id="site-footer"></div>
+</body>
+</html>

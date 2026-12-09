@@ -20,23 +20,28 @@
 <div class="layout">
 <main id="main">
   <h1>Cron Generator & Explainer</h1>
-  <p class="lede">Type or build a standard 5-field cron expression to read it in plain English and see when it will run next.</p>
+  <p class="lede">Read a cron expression in plain English, see when it runs next, and convert it between Unix crontab, Kubernetes, GitHub Actions, AWS EventBridge and Quartz.</p>
   <noscript><p>This tool needs JavaScript, which runs only on your device.</p></noscript>
 
   <div class="panel">
+    <div class="row">
+      <span class="hint">Format</span>
+      <div class="seg wrap" role="group" aria-label="Cron format" id="dialect"></div>
+    </div>
     <div class="field">
       <label for="expr">Cron expression</label>
       <input type="text" id="expr" class="big" value="*/15 9-17 * * 1-5" spellcheck="false" autocomplete="off">
     </div>
     <p class="big-text" id="description" aria-live="polite"></p>
     <p class="status" id="status" role="status"></p>
+    <ul class="notes" id="notes"></ul>
     <div class="row" id="presets" aria-label="Common schedules"></div>
   </div>
 
   <div class="panel">
     <h2>Build it field by field</h2>
     <div class="cards" id="builder"></div>
-    <p class="hint">Each field accepts <code>*</code> (any), a value (<code>5</code>), a list (<code>1,15</code>), a range (<code>1-5</code>) or a step (<code>*/10</code>). Months and weekdays also accept names: <code>JAN</code>, <code>MON-FRI</code>.</p>
+    <p class="hint">Each field accepts <code>*</code> (any), a value (<code>5</code>), a list (<code>1,15</code>), a range (<code>1-5</code>) or a step (<code>*/10</code>). Months and weekdays also accept names: <code>JAN</code>, <code>MON-FRI</code>. <span id="dialect-hint"></span></p>
   </div>
 
   <div class="panel">
@@ -47,7 +52,13 @@
         <button type="button" id="tz-utc" aria-pressed="false">UTC</button>
       </div>
     </div>
+    <p class="hint" id="zone-note" hidden>This format reads the schedule in UTC; the times below are shown in the zone you pick.</p>
     <div class="table-wrap" id="runs"></div>
+  </div>
+
+  <div class="panel">
+    <h2>The same schedule in other formats</h2>
+    <div class="table-wrap" id="convert"></div>
   </div>
 </main>
 <aside class="rail" id="rail" aria-label="About this tool"></aside>

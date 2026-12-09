@@ -272,3 +272,62 @@ mark { background: var(--mark); color: inherit; border-radius: 3px; }
 .qr-box img { display: block; }
 
 noscript p { background: var(--del-bg); padding: .8rem 1rem; border-radius: 8px; }
+
+/* Cron: format picker and notes */
+.seg.wrap { flex-wrap: wrap; }
+.notes { margin: .2rem 0 .6rem; padding-left: 1.2rem; color: var(--muted); font-size: .88rem; }
+.notes:empty { display: none; }
+
+/* Security headers: the grade */
+.grade { display: inline-flex; align-items: center; justify-content: center; width: 3.6rem; height: 3.6rem; border-radius: 50%;
+  font-size: 1.6rem; font-weight: 700; color: #fff; background: var(--muted); }
+.grade-a { background: var(--ok); } .grade-b, .grade-c { background: var(--warn); } .grade-d, .grade-f { background: var(--error); }
+
+/* Kubernetes checker: one section per document */
+.doc { border-top: 1px solid var(--border); padding-top: .4rem; margin-top: .8rem; }
+.doc h3 { font-size: 1rem; margin: .3rem 0; }
+.findings { list-style: none; padding: 0; margin: .3rem 0; }
+.findings li { padding: .3rem 0; border-bottom: 1px dashed var(--border); line-height: 1.5; }
+.findings li:last-child { border-bottom: 0; }
+
+/* Word counter */
+.cards.stats { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); margin-top: .8rem; }
+.card.stat { cursor: default; }
+.card.stat:hover { border-color: var(--border); }
+.card.stat strong { font-size: 1.35rem; }
+.top-words { columns: 2; margin: 0; }
+
+/* Case and colour formats: value and its copy button on one line */
+.case-row { display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem; }
+.pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+table.kv tr.current th, table.kv tr.current td { background: var(--surface-2); }
+
+/* Password and secret outputs */
+.secret-row input { flex: 1; min-width: 0; }
+input[type="range"] { flex: 1; max-width: 360px; }
+.custom-base input[type="number"] { width: 5rem; }
+.custom-base input[type="text"] { flex: 1; min-width: 0; }
+
+/* Colour converter */
+.color-row { flex-wrap: nowrap; }
+.color-row input[type="text"] { flex: 1; min-width: 0; }
+input[type="color"] { width: 3rem; height: 2.4rem; padding: .15rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); cursor: pointer; }
+.swatches { display: flex; flex-wrap: wrap; gap: .35rem; margin: .3rem 0 .4rem; }
+.swatch { width: 2.4rem; height: 2.4rem; padding: 0; border: 1px solid var(--border); border-radius: 8px; vertical-align: middle; }
+#suggest .swatch { width: 1.6rem; height: 1.6rem; }
+.sample { border: 1px solid var(--border); border-radius: 8px; padding: .8rem 1rem; margin: .6rem 0; }
+.sample p { margin: .2rem 0; }
+.sample-large { font-size: 1.5rem; font-weight: 700; }
+
+/* CSV viewer */
+.paste-csv { margin: .6rem 0; }
+.paste-csv summary { cursor: pointer; color: var(--muted); font-size: .9rem; }
+.filter { max-width: 320px; }
+.csv-table { max-height: 70vh; overflow: auto; border: 1px solid var(--border); border-radius: 8px; margin-top: .6rem; }
+.csv-table table { font-size: .86rem; }
+.csv-table thead th { position: sticky; top: 0; z-index: 1; }
+.csv-table td { white-space: nowrap; max-width: 28rem; overflow: hidden; text-overflow: ellipsis; }
+th button.sort { all: unset; cursor: pointer; font-weight: 600; white-space: nowrap; }
+th button.sort:focus-visible { outline: 2px solid var(--accent); }
+.rownum { color: var(--muted); text-align: right; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }

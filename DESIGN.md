@@ -1,6 +1,6 @@
 # The Offgrid Toolbox: Design
 
-**Status:** v1 built and tested (14 tools). Source public on GitHub under the MIT license; not yet deployed.
+**Status:** built and tested (29 tools). Source public on GitHub under the MIT license; not yet deployed.
 
 ## 1. Goals
 
@@ -103,7 +103,9 @@ Alternatives at $0: Cloudflare Pages (supports custom headers) or GitHub Pages (
 
 ## 7. Roadmap
 
-- **Next tools:** YAML/Kubernetes manifest checker, JSON ↔ CSV, SQL formatter, UUID/ULID and password generator, Markdown preview, unit and number-base converters, color converter and contrast checker, PDF → images, image → PDF, OCR (Tesseract.js, large download).
+- **Done (December 2026):** Priority 2 SRE tools (multi-format cron for Unix, Kubernetes, GitHub Actions, AWS EventBridge and Quartz; SLO burn-rate alerts; security headers checker; Kubernetes YAML checker; HTTP status codes and ports) and Batch A everyday tools (JSON ↔ CSV, CSV viewer, Markdown tables, UUID/ULID, passwords and secrets, word counter, case converter, lorem ipsum, number bases, units, colors and contrast). No new libraries and no policy changes.
+- **Next tools (Batch B):** PDF rotate, reorder, page numbers and watermark; images → PDF; XML formatter; SQL formatter; JSON ↔ TOML; JSON path; JSON Schema (a validator that doesn't use `eval`); Markdown preview (needs careful sanitizing).
+- **Later (Batch C, changes the security setup):** PDF → images and text (PDF.js), QR reader, OCR (Tesseract.js, large download, needs WebAssembly).
 - **Not planned:** Word/Excel/PowerPoint → PDF. High-quality conversion needs a server (LibreOffice), which would break the no-upload promise.
 - Installable offline app (service worker + manifest), so the tools work with no connection at all.
 - ~~Publish the source on GitHub and link it from the privacy page.~~ Done (MIT).

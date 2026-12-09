@@ -423,6 +423,176 @@ test("feedback: email and GitHub links, browser details only, nothing sent", asy
   }
 });
 
+// ---------- SRE tools (priority 2) ----------
+test("cron: switching format converts the expression, with notes and conversions", async () => {
+  const p = await open("../tools/cron/");
+  type(p, "#expr", "0 9 * * 1-5");
+  p.$('#dialect [data-dialect="aws"]').click();
+  if (p.$("#expr").value !== "cron(0 9 ? * MON-FRI *)") throw new Error(p.$("#expr").value);
+  if (p.doc.querySelectorAll("#builder input").length !== 6) throw new Error("AWS has 6 fields");
+  if (!text(p, "#notes").includes("UTC")) throw new Error(text(p, "#notes"));
+  if (!text(p, "#convert").includes("0 0 9 ? * MON-FRI")) throw new Error(text(p, "#convert"));
+  type(p, "#expr", "cron(0 12 L * ? *)");
+  if (text(p, "#description") !== "At 12:00, on the last day of the month.") throw new Error(text(p, "#description"));
+  if (p.doc.querySelectorAll("#runs tbody tr").length !== 10) throw new Error("expected 10 runs");
+  if (!text(p, "#convert").includes("no L, W or #")) throw new Error("the Unix conversion should explain L");
+  close(p);
+});
+
+test("burn rate: status, thresholds and Prometheus rules", async () => {
+  const p = await open("../tools/burn-rate/");
+  // 0.5% errors against a 99.9% SLO is a burn rate of 5: a slow burn
+  if (text(p, "#burn") !== "Burn rate 5×") throw new Error(text(p, "#burn"));
+  if (!text(p, "#status").includes("Slow burn")) throw new Error(text(p, "#status"));
+  type(p, "#rate", "200/10000");
+  if (!text(p, "#status").includes("page someone now")) throw new Error(text(p, "#status"));
+  if (p.doc.querySelectorAll("#thresholds tbody tr").length !== 3) throw new Error("thresholds table");
+  if (!p.$("#rules").value.includes("> (14.4 * 0.001)")) throw new Error(p.$("#rules").value);
+  close(p);
+});
+
+test("headers: grades pasted headers and suggests fixes", async () => {
+  const p = await open("../tools/headers/");
+  p.$("#example").click();
+  if (text(p, "#grade") !== "F") throw new Error(`grade ${text(p, "#grade")}`);
+  if (!text(p, "#findings").includes("unsafe-inline")) throw new Error("no CSP finding");
+  if (!p.$("#fix-text").value.includes("X-Content-Type-Options: nosniff")) throw new Error(p.$("#fix-text").value);
+  p.$('#fix-format [data-format="nginx"]').click();
+  if (!p.$("#fix-text").value.includes('add_header X-Content-Type-Options "nosniff" always;')) throw new Error(p.$("#fix-text").value);
+  await expectNoNetwork(p);
+  close(p);
+});
+
+test("k8s: checks the example manifests", async () => {
+  const p = await open("../tools/k8s/");
+  p.$("#example").click();
+  if (p.doc.querySelectorAll("#result .doc").length !== 3) throw new Error("expected 3 documents");
+  if (!text(p, "#status").includes("1 error")) throw new Error(text(p, "#status"));
+  if (!text(p, "#result").includes("Selects no pods")) throw new Error("no selector warning");
+  await expectNoNetwork(p);
+  close(p);
+});
+
+test("http and ports: search finds a status code", async () => {
+  const p = await open("../tools/http-ports/");
+  type(p, "#q", "504");
+  const rows = p.doc.querySelectorAll("#codes tbody tr");
+  if (rows.length !== 1 || !rows[0].textContent.includes("Gateway Timeout")) throw new Error(text(p, "#codes"));
+  type(p, "#q", "redis");
+  if (!text(p, "#ports").includes("6379")) throw new Error(text(p, "#ports"));
+  close(p);
+});
+
+// ---------- everyday tools (Batch A) ----------
+test("json ↔ csv: round trip", async () => {
+  const p = await open("../tools/csv/");
+  type(p, "#input", "name,age\nAsha,30\n");
+  p.$("#to-json").click();
+  if (JSON.stringify(JSON.parse(p.$("#output").value)) !== '[{"name":"Asha","age":30}]') throw new Error(p.$("#output").value);
+  p.$("#input").value = p.$("#output").value;
+  p.$("#to-csv").click();
+  if (p.$("#output").value !== "name,age\nAsha,30\n") throw new Error(JSON.stringify(p.$("#output").value));
+  close(p);
+});
+
+test("csv viewer: opens a file, sorts numbers and filters", async () => {
+  const p = await open("../tools/csv-viewer/");
+  drop(p, "#drop", [new p.win.File(["name,score\nb,10\na,9\nc,100\n"], "scores.csv", { type: "text/csv" })]);
+  await waitFor(() => !p.$("#view").hidden, "the table");
+  const names = () => [...p.doc.querySelectorAll("#table tbody tr")].map((r) => r.children[1].textContent).join("");
+  if (names() !== "bac") throw new Error(names());
+  p.doc.querySelectorAll("#table th button.sort")[1].click();
+  if (names() !== "abc") throw new Error(`sorted by score: ${names()}`); // 9, 10, 100: numbers, not text
+  type(p, "#filter", "c");
+  await waitFor(() => names() === "c", "the filter");
+  if (!text(p, "#columns").includes("Number")) throw new Error("column summary");
+  await expectNoNetwork(p);
+  close(p);
+});
+
+test("markdown table: spreadsheet cells to Markdown, and back to CSV", async () => {
+  const p = await open("../tools/markdown-table/");
+  if (!p.$("#output").value.startsWith("| Name | Role      | Joined |")) throw new Error(p.$("#output").value);
+  type(p, "#input", "| a | b |\n|---|--:|\n| 1 | 2 |");
+  await waitFor(() => p.$("#output").value === "a,b\n1,2\n", "the CSV");
+  if (p.doc.querySelectorAll("#preview td")[1].style.textAlign !== "right") throw new Error("alignment not shown");
+  close(p);
+});
+
+test("password: options change the password; secrets in each format", async () => {
+  const p = await open("../tools/password/");
+  if (p.$("#password").value.length !== 20 || !text(p, "#strength").includes("bits")) throw new Error(text(p, "#strength"));
+  p.$("#symbols").click();
+  if (!/^[A-Za-z0-9]{20}$/.test(p.$("#password").value)) throw new Error(p.$("#password").value);
+  if (!/^[0-9a-f]{64}$/.test(p.$("#secret").value)) throw new Error(p.$("#secret").value);
+  p.$('#format [data-format="base64url"]').click();
+  if (!/^[\w-]{43}$/.test(p.$("#secret").value)) throw new Error(p.$("#secret").value);
+  await expectNoNetwork(p);
+  close(p);
+});
+
+test("uuid: generates each kind and decodes a v7", async () => {
+  const p = await open("../tools/uuid/");
+  const lines = () => p.$("#output").value.split("\n");
+  if (lines().length !== 5 || !lines().every((l) => /^[0-9a-f-]{36}$/.test(l) && l[14] === "4")) throw new Error(p.$("#output").value);
+  p.$('#kind [data-kind="v7"]').click();
+  if (!lines().every((l) => l[14] === "7")) throw new Error(p.$("#output").value);
+  p.$('#kind [data-kind="ulid"]').click();
+  if (!lines().every((l) => /^[0-9A-Z]{26}$/.test(l))) throw new Error(p.$("#output").value);
+  type(p, "#inspect", "017F22E2-79B0-7CC3-98C4-DC0C0C07398F");
+  if (!text(p, "#inspect-result").includes("2022-02-22T19:22:22.000Z")) throw new Error(text(p, "#inspect-result"));
+  close(p);
+});
+
+test("word counter: counts and limits", async () => {
+  const p = await open("../tools/text-counter/");
+  type(p, "#input", "Hello world. How are you?");
+  await waitFor(() => p.$("#stats .stat strong")?.textContent === "5", "5 words");
+  if (p.doc.querySelectorAll("#limits tbody tr").length !== 7) throw new Error("limits table");
+  close(p);
+});
+
+test("case, lorem and units: convert on load and on input", async () => {
+  const c = await open("../tools/case/");
+  if (!text(c, "#results").includes("userAccountId") || !text(c, "#results").includes("USER_ACCOUNT_ID")) throw new Error(text(c, "#results"));
+  close(c);
+  const l = await open("../tools/lorem/");
+  if (!l.$("#output").value.startsWith("Lorem ipsum dolor sit amet") || l.$("#output").value.split("\n\n").length !== 3) throw new Error(l.$("#output").value);
+  l.$("#unit").value = "words";
+  l.$("#unit").dispatchEvent(new l.win.Event("change"));
+  if (l.$("#output").value !== "Lorem ipsum dolor") throw new Error(l.$("#output").value);
+  close(l);
+  const u = await open("../tools/units/");
+  if (!text(u, "#results").includes("0.6213711922")) throw new Error(text(u, "#results")); // 1 km in miles
+  u.$('#categories [data-category="temperature"]').click();
+  type(u, "#value", "100");
+  if (!text(u, "#results").includes("212")) throw new Error(text(u, "#results"));
+  close(u);
+});
+
+test("base: every base stays in sync, with 32-bit two's complement", async () => {
+  const p = await open("../tools/base/");
+  if (p.$("#dec").value !== "255" || p.$("#hex").value !== "ff" || p.$("#bin").value !== "11111111") throw new Error("initial values");
+  type(p, "#hex", "-1");
+  if (p.$("#dec").value !== "-1") throw new Error(p.$("#dec").value);
+  if (!text(p, "#bits-result").includes("4294967295")) throw new Error(text(p, "#bits-result"));
+  type(p, "#bin", "102");
+  if (!text(p, "#status").includes("isn't a digit in base 2")) throw new Error(text(p, "#status"));
+  close(p);
+});
+
+test("color: formats, a named color, contrast and a suggestion", async () => {
+  const p = await open("../tools/color/");
+  if (!text(p, "#formats").includes("rgb(31 111 235)")) throw new Error(text(p, "#formats"));
+  if (p.doc.querySelectorAll("#wcag tbody tr").length !== 5) throw new Error("WCAG table");
+  type(p, "#fg", "teal");
+  if (!text(p, "#formats").includes("#008080")) throw new Error(text(p, "#formats"));
+  type(p, "#fg", "#999");
+  if (!text(p, "#suggest").includes("passes AA")) throw new Error(text(p, "#suggest"));
+  if (!p.$("#sample").style.color) throw new Error("sample not coloured");
+  close(p);
+});
+
 test("paste anything: a pasted JWT opens in the JWT Decoder, and the hand-off is deleted", async () => {
   const p = await open("../");
   type(p, "#paste", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjMiLCJuYW1lIjoiQWRhIiwiaWF0IjoxNzAwMDAwMDAwLCJleHAiOjE3MDAwMDM2MDB9.sig");
