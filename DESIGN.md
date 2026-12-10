@@ -107,7 +107,7 @@ Built on the portfolio site's AWS setup, in the same account (`infra/template.ya
 |---|---|
 | CloudFront | $0 within the always-free tier (1 TB transfer, 10M requests per month) |
 | S3 storage (about 3.5 MB) | under $0.01 |
-| Domain (optional) | about $13-15/year, plus $0.50/month for a Route 53 hosted zone |
+| Domain theoffgridtoolbox.com | registered at GoDaddy (yearly renewal there); DNS in Route 53: $0.50/month for the hosted zone |
 
 Alternatives at $0: Cloudflare Pages (supports custom headers) or GitHub Pages (custom headers are limited, but the `<meta>` policy still applies).
 

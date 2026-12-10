@@ -12,7 +12,7 @@ aws_profile: portfolio
 # --- Custom domain (optional) -------------------------------------------------
 # Leave domain_name empty to go live on the free https://xxxx.cloudfront.net address.
 # Add these once your domain and certificate are ready, then deploy again.
-domain_name: ""            # e.g. theoffgridtoolbox.com (no https://, no www)
+domain_name: ""            # theoffgridtoolbox.com (registered at GoDaddy, DNS in Route 53) (no https://, no www)
 include_www: true          # also serve www.<domain> (redirects to the apex)
 certificate_arn: ""        # arn:aws:acm:us-east-1:123456789012:certificate/... (must be us-east-1)
-hosted_zone_id: ""         # Route 53 hosted zone ID (Z...), or empty to create DNS records yourself
+hosted_zone_id: ""         # Route 53 hosted zone ID (Z...); for the GoDaddy domain, the zone created in guide step 7.1
