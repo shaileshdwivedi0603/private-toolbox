@@ -1,6 +1,6 @@
 # The Offgrid Toolbox: Design
 
-**Status:** built and tested (41 tools). Source public on GitHub under the MIT license; not yet deployed.
+**Status:** built and tested (41 tools). Source public on GitHub under the MIT license. AWS deployment ready (template, deploy script, runbook); not yet deployed.
 
 ## 1. Goals
 
@@ -94,12 +94,19 @@ Before earning any income, check the employer's policy on paid side projects.
 
 ## 6. Hosting and cost
 
-Plan: reuse the portfolio site's AWS setup (private S3 bucket + CloudFront with Origin Access Control, a CloudFront Function for `index.html` paths, and a response-headers policy for the security headers).
+Built on the portfolio site's AWS setup, in the same account (`infra/template.yaml`, deployed by `scripts/deploy.py`; runbook in `docs/Deployment_Guide.pdf`):
+
+- A private S3 bucket (versioned, encrypted, no public access) read only by CloudFront through Origin Access Control.
+- CloudFront with HTTPS, HTTP/2 and HTTP/3, and price class 200 (includes edges in India). A CloudFront Function maps `/tools/json/` to `index.html` and redirects `www.` to the bare domain.
+- Three response-headers policies: the default one (HSTS, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `frame-ancestors 'none'`, `Permissions-Policy` with `camera=()`), one for `/assets/js/workers/*` with `Content-Security-Policy: default-src 'none'`, and one for `/tools/qr-reader/*` with `camera=(self)`. `scripts/test_deploy.py` checks that they match `serve.py`.
+- Missing pages get `404.html` with a 404 status.
+- Caching: CloudFront keeps files until the next deploy clears its cache; browsers revalidate pages, scripts and styles on every visit (file names aren't versioned, so a page and its scripts must not get out of step); images are kept for a day.
+- No Lambda, no API, no database, no logs of visitors: nothing on AWS receives user input.
 
 | Item | Estimated monthly cost |
 |---|---|
 | CloudFront | $0 within the always-free tier (1 TB transfer, 10M requests per month) |
-| S3 storage (about 1 MB) | under $0.01 |
+| S3 storage (about 3.5 MB) | under $0.01 |
 | Domain (optional) | about $13-15/year, plus $0.50/month for a Route 53 hosted zone |
 
 Alternatives at $0: Cloudflare Pages (supports custom headers) or GitHub Pages (custom headers are limited, but the `<meta>` policy still applies).

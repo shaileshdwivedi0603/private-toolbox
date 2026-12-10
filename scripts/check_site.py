@@ -72,7 +72,10 @@ def main():
                     continue
                 problems.append(f"{rel}: external reference {ref}")
             elif not ref.startswith(("#", "mailto:", "data:")):
-                target = (path.parent / ref.split("#")[0]).resolve()
+                ref_path = ref.split("#")[0]
+                # "/x" means the site root (used by 404.html, which is shown at any address)
+                base = ROOT if ref_path.startswith("/") else path.parent
+                target = (base / ref_path.lstrip("/")).resolve()
                 if target.is_dir():
                     target = target / "index.html"
                 if not target.exists():

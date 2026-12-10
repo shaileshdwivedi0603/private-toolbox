@@ -1,0 +1,18 @@
+# Deployment settings. Copy this file to infra/params.yaml (which git ignores) and fill it in:
+#     copy infra\params.example.yaml infra\params.yaml
+# Then:  python scripts/deploy.py --dry-run   and   python scripts/deploy.py
+
+# Name of the CloudFormation stack (letters, digits, hyphens)
+stack_name: offgrid-toolbox
+
+# AWS CLI profile to use (the name you chose in `aws configure sso`).
+# The portfolio site's profile works here too: it's the same AWS account.
+aws_profile: portfolio
+
+# --- Custom domain (optional) -------------------------------------------------
+# Leave domain_name empty to go live on the free https://xxxx.cloudfront.net address.
+# Add these once your domain and certificate are ready, then deploy again.
+domain_name: ""            # e.g. theoffgridtoolbox.com (no https://, no www)
+include_www: true          # also serve www.<domain> (redirects to the apex)
+certificate_arn: ""        # arn:aws:acm:us-east-1:123456789012:certificate/... (must be us-east-1)
+hosted_zone_id: ""         # Route 53 hosted zone ID (Z...), or empty to create DNS records yourself

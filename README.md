@@ -61,10 +61,26 @@ After changing any page or asset, run `python scripts/update_sw.py` to refresh t
 
 `tests/mobile.html` shows pages side by side at phone width (375 px).
 
+## Deploying to AWS
+
+The live site is a private S3 bucket behind CloudFront, created from one CloudFormation template (`infra/template.yaml`) and published by one command. **[docs/Deployment_Guide.pdf](docs/Deployment_Guide.pdf)** is the step-by-step runbook (also as [Word](docs/Deployment_Guide.docx)).
+
+```
+pip install -r requirements-deploy.txt          # boto3 and PyYAML, only needed to deploy
+copy infra\params.example.yaml infra\params.yaml  # your settings (git-ignored)
+python scripts/deploy.py --dry-run               # show what would happen, change nothing
+python scripts/deploy.py                         # deploy: stack, upload, cache refresh
+python scripts/deploy.py --skip-infra            # later updates: upload changed files only
+python scripts/test_deploy.py                    # tests for the deploy script and template
+```
+
+The deploy runs `check_site.py` first and uploads nothing if it fails. It publishes only what the site serves (the files in the offline list, plus `sw.js` and `404.html`). The template sends the same security headers as `scripts/serve.py`, including the two path rules (worker scripts and the QR reader's camera), and `test_deploy.py` checks that they match.
+
 ## Project structure
 
 ```
 index.html                 home page: search + catalogue
+404.html                   "page not found" (shown by CloudFront for any missing address)
 help/                      the Help page: finding tools, files, offline use, shortcuts, troubleshooting
 docs/help/<slug>.md        each tool's How to use text (copied into its page by scripts/update_help.py)
 privacy/                   how the privacy guarantee is enforced
@@ -84,7 +100,9 @@ sw.js                      service worker: the offline copy of the site's own fi
 assets/js/tools/           one script per tool
 assets/js/workers/         regex worker (keeps a slow pattern from freezing the page)
 assets/vendor/             pdf-lib, js-yaml, qrcode-generator (MIT), served from this site
-scripts/                   preview server, tests, static checks, vendor download
+scripts/                   preview server, tests, static checks, vendor download, deploy
+infra/                     AWS CloudFormation template and the settings example
+docs/Deployment_Guide.*    step-by-step AWS deployment runbook (PDF and Word)
 tests/                     unit and page tests
 ```
 

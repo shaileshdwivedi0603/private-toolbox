@@ -5,3 +5,5 @@ __pycache__/
 Thumbs.db
 # Office lock/temp files
 ~$*
+# Deployment settings (account details stay off GitHub)
+infra/params.yaml
